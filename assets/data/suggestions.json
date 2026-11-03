@@ -1,0 +1,102 @@
+[
+  {
+    "habilidad": "pruebas",
+    "titulo": "Pruebas automatizadas",
+    "descripcion": "Crea un proyecto pequeño con pruebas o integra pruebas en un proyecto que ya tengas.",
+    "pasos": [
+      "Elige un proyecto existente y escribe pruebas unitarias para su lógica principal.",
+      "Agrega al menos una prueba de widget o de interfaz.",
+      "Ejecuta las pruebas y guarda una captura del resultado como evidencia."
+    ]
+  },
+  {
+    "habilidad": "patrones_diseno",
+    "titulo": "Patrones de diseño",
+    "descripcion": "Implementa un patrón como Repository, BLoC o MVVM en un proyecto de ejemplo.",
+    "pasos": [
+      "Identifica una parte de tu proyecto donde la interfaz y los datos estén mezclados.",
+      "Separa el acceso a datos en un Repository y la lógica en una clase aparte.",
+      "Documenta en el README qué patrón usaste y por qué."
+    ]
+  },
+  {
+    "habilidad": "firebase",
+    "titulo": "Firebase en un proyecto real",
+    "descripcion": "Conecta uno de tus proyectos a Firebase para guardar datos o autenticar usuarios.",
+    "pasos": [
+      "Crea un proyecto en la consola de Firebase y regístralo en tu app.",
+      "Guarda y consulta información con Cloud Firestore.",
+      "Registra el nuevo proyecto en Trama con su repositorio como evidencia."
+    ]
+  },
+  {
+    "habilidad": "gestion_estado",
+    "titulo": "Gestión de estado",
+    "descripcion": "Practica compartir estado entre pantallas usando Provider u otra solución.",
+    "pasos": [
+      "Crea un ChangeNotifier con la información que varias pantallas necesitan.",
+      "Consume el estado con context.watch y modifícalo con context.read.",
+      "Explica en tu evidencia qué problema resolvió el estado compartido."
+    ]
+  },
+  {
+    "habilidad": "apis_rest",
+    "titulo": "Consumo de APIs REST",
+    "descripcion": "Conecta una app a una API pública y maneja los estados de carga y error.",
+    "pasos": [
+      "Elige una API pública (clima, películas, países).",
+      "Modela la respuesta con clases y maneja errores de red.",
+      "Publica el código y agrégalo como evidencia."
+    ]
+  },
+  {
+    "habilidad": "git",
+    "titulo": "Control de versiones",
+    "descripcion": "Sube tus proyectos a GitHub con commits descriptivos y un README claro.",
+    "pasos": [
+      "Inicializa un repositorio y haz commits pequeños y frecuentes.",
+      "Escribe un README con la descripción, capturas e instrucciones.",
+      "Agrega el enlace del repositorio como evidencia en Trama."
+    ]
+  },
+  {
+    "habilidad": "ui_ux",
+    "titulo": "Diseño de interfaces",
+    "descripcion": "Diseña un prototipo antes de programar y valida la interfaz con usuarios.",
+    "pasos": [
+      "Dibuja o prototipa las pantallas principales en Figma.",
+      "Pide a dos o tres personas que lo usen y anota sus comentarios.",
+      "Ajusta el diseño y guarda el antes y después como evidencia."
+    ]
+  },
+  {
+    "habilidad": "bases_datos",
+    "titulo": "Bases de datos",
+    "descripcion": "Diseña un modelo de datos y documenta sus tablas o colecciones.",
+    "pasos": [
+      "Define las entidades y sus relaciones en un diagrama.",
+      "Implementa el modelo en MySQL, PostgreSQL o Firestore.",
+      "Agrega el diagrama como evidencia del proyecto."
+    ]
+  },
+  {
+    "habilidad": "ia",
+    "titulo": "Inteligencia artificial",
+    "descripcion": "Entrena un modelo sencillo de clasificación con un conjunto de datos público.",
+    "pasos": [
+      "Elige un conjunto de datos pequeño y bien documentado.",
+      "Entrena un modelo con scikit-learn y mide su precisión.",
+      "Explica tus resultados y limitaciones en un notebook."
+    ]
+  },
+  {
+    "habilidad": "react",
+    "titulo": "Proyecto con React",
+    "descripcion": "Migra tu portafolio o crea una app pequeña con componentes de React.",
+    "pasos": [
+      "Crea el proyecto con Vite y divide la interfaz en componentes.",
+      "Consume datos de una API o de un archivo JSON.",
+      "Publica el sitio y agrégalo como evidencia."
+    ]
+  }
+]

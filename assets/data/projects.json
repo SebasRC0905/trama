@@ -1,0 +1,99 @@
+[
+  {
+    "id": "p1",
+    "nombre": "App de gestión de tareas",
+    "descripcion": "Aplicación móvil para la gestión de tareas con autenticación de usuarios, categorías y recordatorios. Proyecto final de la materia de Programación Móvil.",
+    "aportacion": "Diseñé las pantallas principales e implementé la gestión de estado con Provider y el inicio de sesión con Firebase.",
+    "fecha": "2024-03-15",
+    "tipo": "universidad",
+    "rutaImagen": "assets/images/projects/cover_movil.png",
+    "enlace": "https://github.com/ejemplo/app-tareas",
+    "tecnologias": ["Flutter", "Dart", "Firebase", "Provider"],
+    "habilidades": ["desarrollo_movil", "gestion_estado", "autenticacion", "ui_ux"],
+    "evidencias": [
+      { "tipo": "repositorio", "titulo": "Repositorio en GitHub", "valor": "https://github.com/ejemplo/app-tareas" },
+      { "tipo": "captura", "titulo": "Capturas de las pantallas principales", "valor": "capturas_app_tareas.zip" },
+      { "tipo": "documento", "titulo": "Reporte técnico del proyecto", "valor": "reporte_app_tareas.pdf" }
+    ],
+    "destacado": true
+  },
+  {
+    "id": "p2",
+    "nombre": "Sistema de ventas",
+    "descripcion": "Sistema de escritorio para registrar ventas, inventario y clientes de una papelería. Desarrollado en equipo durante la materia de Programación Orientada a Objetos.",
+    "aportacion": "Modelé la base de datos en MySQL y programé el módulo de inventario.",
+    "fecha": "2023-11-20",
+    "tipo": "universidad",
+    "rutaImagen": "assets/images/projects/cover_backend.png",
+    "enlace": "",
+    "tecnologias": ["Java", "MySQL"],
+    "habilidades": ["poo", "bases_datos", "trabajo_equipo", "documentacion"],
+    "evidencias": [],
+    "destacado": false
+  },
+  {
+    "id": "p3",
+    "nombre": "Página web portafolio",
+    "descripcion": "Sitio personal responsivo para presentar mis proyectos, habilidades y datos de contacto.",
+    "aportacion": "Proyecto individual: diseño, maquetación y publicación con GitHub Pages.",
+    "fecha": "2024-01-28",
+    "tipo": "personal",
+    "rutaImagen": "assets/images/projects/cover_web.png",
+    "enlace": "https://ejemplo.github.io/portafolio",
+    "tecnologias": ["HTML", "CSS", "JavaScript", "Git"],
+    "habilidades": ["responsive", "ui_ux"],
+    "evidencias": [
+      { "tipo": "enlace", "titulo": "Sitio publicado", "valor": "https://ejemplo.github.io/portafolio" }
+    ],
+    "destacado": false
+  },
+  {
+    "id": "p4",
+    "nombre": "Análisis de datos académicos",
+    "descripcion": "Análisis exploratorio del rendimiento académico de un grupo para identificar materias con mayor índice de reprobación.",
+    "aportacion": "Limpié el conjunto de datos y elaboré las gráficas del reporte final.",
+    "fecha": "2024-05-10",
+    "tipo": "universidad",
+    "rutaImagen": "assets/images/projects/cover_datos.png",
+    "enlace": "",
+    "tecnologias": ["Python", "Pandas", "Matplotlib"],
+    "habilidades": ["analisis_datos", "visualizacion", "documentacion"],
+    "evidencias": [
+      { "tipo": "documento", "titulo": "Notebook del análisis", "valor": "analisis_rendimiento.ipynb" },
+      { "tipo": "captura", "titulo": "Gráficas del reporte", "valor": "graficas_rendimiento.png" }
+    ],
+    "destacado": false
+  },
+  {
+    "id": "p5",
+    "nombre": "App del clima",
+    "descripcion": "Aplicación que consulta una API pública para mostrar el pronóstico del clima por ciudad.",
+    "aportacion": "Proyecto individual para practicar el consumo de APIs REST y el manejo de estados de carga.",
+    "fecha": "2024-07-02",
+    "tipo": "personal",
+    "rutaImagen": "assets/images/projects/cover_movil.png",
+    "enlace": "https://github.com/ejemplo/app-clima",
+    "tecnologias": ["Flutter", "Dart", "Git"],
+    "habilidades": ["apis_rest", "desarrollo_movil", "ui_ux"],
+    "evidencias": [
+      { "tipo": "repositorio", "titulo": "Repositorio en GitHub", "valor": "https://github.com/ejemplo/app-clima" }
+    ],
+    "destacado": true
+  },
+  {
+    "id": "p6",
+    "nombre": "API de biblioteca escolar",
+    "descripcion": "Servicio REST para registrar préstamos y devoluciones de libros de la biblioteca de la universidad.",
+    "aportacion": "Implementé los endpoints de préstamos y la autenticación con JWT.",
+    "fecha": "2024-09-18",
+    "tipo": "universidad",
+    "rutaImagen": "assets/images/projects/cover_backend.png",
+    "enlace": "https://github.com/ejemplo/api-biblioteca",
+    "tecnologias": ["Node.js", "Express", "PostgreSQL", "Git"],
+    "habilidades": ["apis_rest", "autenticacion", "trabajo_equipo"],
+    "evidencias": [
+      { "tipo": "repositorio", "titulo": "Repositorio en GitHub", "valor": "https://github.com/ejemplo/api-biblioteca" }
+    ],
+    "destacado": false
+  }
+]

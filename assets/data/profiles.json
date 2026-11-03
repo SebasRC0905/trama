@@ -1,0 +1,47 @@
+[
+  {
+    "id": "frontend_jr",
+    "nombre": "Desarrollador Frontend",
+    "puesto": "Desarrollador Frontend Jr.",
+    "resumen": "React, HTML, CSS, JavaScript",
+    "icono": "frontend",
+    "descripcion": "Construye interfaces web accesibles, responsivas y conectadas a servicios.",
+    "requisitos": ["html_css", "javascript", "react", "responsive", "ui_ux", "apis_rest", "git", "pruebas"]
+  },
+  {
+    "id": "backend_jr",
+    "nombre": "Desarrollador Backend",
+    "puesto": "Desarrollador Backend Jr.",
+    "resumen": "Java, Python, Node.js",
+    "icono": "backend",
+    "descripcion": "Diseña servicios, APIs y bases de datos que sostienen a las aplicaciones.",
+    "requisitos": ["nodejs", "java", "sql", "bases_datos", "apis_rest", "poo", "autenticacion", "git", "pruebas", "patrones_diseno"]
+  },
+  {
+    "id": "movil_jr",
+    "nombre": "Desarrollador Móvil",
+    "puesto": "Desarrollador Móvil Jr.",
+    "resumen": "Flutter, Android, iOS",
+    "icono": "movil",
+    "descripcion": "Crea aplicaciones móviles multiplataforma con buena experiencia de usuario.",
+    "requisitos": ["flutter", "dart", "firebase", "gestion_estado", "apis_rest", "ui_ux", "bases_datos", "git", "pruebas", "patrones_diseno"]
+  },
+  {
+    "id": "datos_jr",
+    "nombre": "Ciencia de Datos",
+    "puesto": "Analista de Datos Jr.",
+    "resumen": "Python, SQL, IA",
+    "icono": "datos",
+    "descripcion": "Limpia, analiza y comunica datos para apoyar la toma de decisiones.",
+    "requisitos": ["python", "sql", "analisis_datos", "visualizacion", "ia", "bases_datos", "git", "documentacion"]
+  },
+  {
+    "id": "ciberseguridad_jr",
+    "nombre": "Ciberseguridad",
+    "puesto": "Analista de Ciberseguridad Jr.",
+    "resumen": "Redes, Seguridad, Linux",
+    "icono": "seguridad",
+    "descripcion": "Protege sistemas y redes identificando vulnerabilidades y riesgos.",
+    "requisitos": ["redes", "seguridad", "linux", "autenticacion", "python", "documentacion", "git"]
+  }
+]
