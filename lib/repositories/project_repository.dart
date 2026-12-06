@@ -1,14 +1,17 @@
 import '../models/project_model.dart';
 
-/// Contrato de acceso a los proyectos del estudiante.
+/// Contrato de acceso a los proyectos de un estudiante.
 ///
-/// Etapa 1: [LocalProjectRepository] lee un JSON de assets.
-/// Etapa 2: un FirebaseProjectRepository implementará estos mismos métodos
-/// con Cloud Firestore, sin cambiar providers ni pantallas.
+/// La app usa [FirestoreProjectRepository] (`usuarios/{uid}/proyectos`);
+/// las pruebas usan [MemoryProjectRepository].
 abstract class ProjectRepository {
-  Future<List<Project>> obtenerProyectos();
+  /// Proyectos del usuario, actualizados en tiempo real.
+  Stream<List<Project>> observarProyectos(String uid);
 
-  Future<void> agregarProyecto(Project proyecto);
+  /// Guarda un proyecto nuevo y devuelve el id asignado.
+  Future<String> agregarProyecto(String uid, Project proyecto);
 
-  Future<void> actualizarProyecto(Project proyecto);
+  Future<void> actualizarProyecto(String uid, Project proyecto);
+
+  Future<void> eliminarProyecto(String uid, String proyectoId);
 }

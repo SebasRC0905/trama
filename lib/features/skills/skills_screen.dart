@@ -6,8 +6,9 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/progress_ring.dart';
 import '../../core/widgets/skill_progress_tile.dart';
 import '../../core/widgets/status_badge.dart';
+import '../../core/widgets/stored_image.dart';
 import '../../models/skill_analysis_model.dart';
-import '../projects/add_project_screen.dart';
+import '../projects/project_form_screen.dart';
 import '../projects/project_details_screen.dart';
 import 'comparison_screen.dart';
 
@@ -313,7 +314,7 @@ class _DetalleHabilidad extends StatelessWidget {
                     final navigator = Navigator.of(context)..pop();
                     navigator.push(
                       MaterialPageRoute(
-                        builder: (context) => AddProjectScreen(
+                        builder: (context) => ProjectFormScreen(
                           habilidadSugerida: evaluada.habilidad.id,
                         ),
                       ),
@@ -329,11 +330,11 @@ class _DetalleHabilidad extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: Image.asset(
-                      p.rutaImagen,
+                    child: StoredImage(
+                      imagenId: p.imagenId,
+                      respaldo: p.rutaImagen,
                       width: 44,
                       height: 44,
-                      fit: BoxFit.cover,
                     ),
                   ),
                   title: Text(

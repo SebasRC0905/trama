@@ -5,11 +5,13 @@ import '../../core/core_theme.dart';
 import '../../core/widgets/progress_ring.dart';
 import '../../core/widgets/project_card.dart';
 import '../../core/widgets/section_title.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../models/skill_analysis_model.dart';
 import '../../models/suggestion_model.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/projects_provider.dart';
 import '../onboarding/profile_selection_screen.dart';
+import '../portfolio/portfolio_screen.dart';
 import '../projects/project_details_screen.dart';
 import '../skills/comparison_screen.dart';
 import '../skills/suggestions_screen.dart';
@@ -45,13 +47,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: AppColors.primarioClaro,
-                  backgroundImage: AssetImage(
-                    usuario?.rutaAvatar ?? 'assets/images/avatar.png',
-                  ),
-                ),
+                UserAvatar(usuario: usuario),
                 const SizedBox(width: AppSpacing.md - 4),
                 Expanded(
                   child: Column(
@@ -65,7 +61,11 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Image.asset('assets/images/trama_logo.png', width: 38),
+                IconButton.filledTonal(
+                  tooltip: 'Compartir mi portafolio',
+                  onPressed: () => _abrirPortafolio(context),
+                  icon: const Icon(Icons.ios_share_rounded),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -137,11 +137,34 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            if (destacados.isEmpty)
+              _TarjetaAccion(
+                icono: Icons.add_circle_outline_rounded,
+                titulo: 'Registra tu primer proyecto',
+                texto:
+                    'Agrega lo que has hecho en la escuela o por tu cuenta '
+                    'para descubrir tus habilidades.',
+                onTap: () => onIrA(1),
+              ),
             const SizedBox(height: AppSpacing.sm),
-            const _NotaEtapa(),
+            _TarjetaAccion(
+              icono: Icons.badge_outlined,
+              titulo: 'Comparte tu portafolio',
+              texto:
+                  'Genera un resumen con tus proyectos, habilidades y '
+                  'evidencias para enviarlo a un reclutador.',
+              onTap: () => _abrirPortafolio(context),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  void _abrirPortafolio(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PortfolioScreen()),
     );
   }
 
@@ -196,7 +219,7 @@ class _TarjetaPreparacion extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          const ProfileSelectionScreen(desdeOnboarding: false),
+                          const ProfileSelectionScreen(primeraVez: false),
                     ),
                   ),
                 ),
@@ -419,30 +442,56 @@ class _SugerenciaRapida extends StatelessWidget {
   }
 }
 
-class _NotaEtapa extends StatelessWidget {
-  const _NotaEtapa();
+class _TarjetaAccion extends StatelessWidget {
+  final IconData icono;
+  final String titulo;
+  final String texto;
+  final VoidCallback onTap;
+
+  const _TarjetaAccion({
+    required this.icono,
+    required this.titulo,
+    required this.texto,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md - 4),
-      decoration: BoxDecoration(
-        color: AppColors.primarioClaro,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: const Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primario),
-          SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              'Etapa 1: los proyectos son ejemplos y los cambios se guardan '
-              'localmente mientras la app está abierta.',
-              style: TextStyle(fontSize: 12, height: 1.4),
-            ),
+    return Material(
+      color: AppColors.primarioClaro,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md - 2),
+          child: Row(
+            children: [
+              Icon(icono, color: AppColors.primario),
+              const SizedBox(width: AppSpacing.md - 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titulo,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primario,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(texto, style: const TextStyle(fontSize: 12.5)),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primario,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

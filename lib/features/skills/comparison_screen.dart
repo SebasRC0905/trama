@@ -5,6 +5,7 @@ import '../../core/core_theme.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/progress_ring.dart';
+import '../../core/widgets/segmented_tabs.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/skill_analysis_model.dart';
 import '../onboarding/profile_selection_screen.dart';
@@ -36,7 +37,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        const ProfileSelectionScreen(desdeOnboarding: false),
+                        const ProfileSelectionScreen(primeraVez: false),
                   ),
                 ),
                 child: const Text('Elegir objetivo'),
@@ -55,7 +56,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _Pestanas(
+                SegmentedTabs(
                   indice: _pestana,
                   opciones: const ['Resumen', 'Habilidades'],
                   onChanged: (i) => setState(() => _pestana = i),
@@ -78,61 +79,6 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
                 ),
               ],
             ),
-    );
-  }
-}
-
-class _Pestanas extends StatelessWidget {
-  final int indice;
-  final List<String> opciones;
-  final ValueChanged<int> onChanged;
-
-  const _Pestanas({
-    required this.indice,
-    required this.opciones,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.primarioClaro,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < opciones.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: i == indice,
-                button: true,
-                child: GestureDetector(
-                  onTap: () => onChanged(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: i == indice
-                          ? AppColors.primario
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      opciones[i],
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: i == indice ? Colors.white : AppColors.primario,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

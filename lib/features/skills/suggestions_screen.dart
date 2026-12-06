@@ -8,7 +8,7 @@ import '../../core/widgets/status_badge.dart';
 import '../../models/skill_analysis_model.dart';
 import '../../models/suggestion_model.dart';
 import '../../providers/projects_provider.dart';
-import '../projects/add_project_screen.dart';
+import '../projects/project_form_screen.dart';
 import '../projects/project_details_screen.dart';
 
 class SuggestionsScreen extends StatelessWidget {
@@ -256,7 +256,7 @@ class _Guia extends StatelessWidget {
                   final navigator = Navigator.of(context)..pop();
                   navigator.push(
                     MaterialPageRoute(
-                      builder: (context) => AddProjectScreen(
+                      builder: (context) => ProjectFormScreen(
                         habilidadSugerida: sugerencia.habilidadId,
                       ),
                     ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/core_theme.dart';
-import 'profile_selection_screen.dart';
+import '../auth/auth_screen.dart';
 
 class _Pagina {
   final String imagen;
@@ -47,16 +47,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _irASeleccion() {
+  void _irAlAcceso() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const ProfileSelectionScreen()),
+      MaterialPageRoute(builder: (context) => const AuthScreen()),
     );
   }
 
   void _siguiente() {
     if (_esUltima) {
-      _irASeleccion();
+      _irAlAcceso();
     } else {
       _controller.nextPage(
         duration: const Duration(milliseconds: 350),
@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const Spacer(),
                   TextButton(
-                    onPressed: _irASeleccion,
+                    onPressed: _irAlAcceso,
                     child: const Text('Saltar'),
                   ),
                 ],

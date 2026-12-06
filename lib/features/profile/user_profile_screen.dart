@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/core_theme.dart';
+import '../../core/feedback.dart';
+import '../../core/image_picker_helper.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../models/skill_analysis_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/projects_provider.dart';
+import '../../providers/session_provider.dart';
 import '../onboarding/profile_selection_screen.dart';
-import '../onboarding/splash_screen.dart';
+import '../portfolio/portfolio_screen.dart';
 
 class _Logro {
   final IconData icono;
@@ -79,44 +83,20 @@ class UserProfileScreen extends StatelessWidget {
             AppSpacing.lg,
           ),
           children: [
-            Center(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CircleAvatar(
-                    radius: 48,
-                    backgroundColor: AppColors.primarioClaro,
-                    backgroundImage: AssetImage(
-                      usuario?.rutaAvatar ?? 'assets/images/avatar.png',
-                    ),
-                  ),
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primario,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.fondo, width: 3),
-                      ),
-                      child: const Icon(
-                        Icons.photo_camera_rounded,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Center(child: _FotoPerfil(usuario: usuario)),
             const SizedBox(height: AppSpacing.md - 4),
             Text(
               usuario?.nombre ?? '',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            Text(usuario?.carrera ?? '', textAlign: TextAlign.center),
+            if (usuario?.carrera.isNotEmpty ?? false)
+              Text(usuario!.carrera, textAlign: TextAlign.center),
+            Text(
+              usuario?.correo ?? '',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12.5),
+            ),
             const SizedBox(height: AppSpacing.md - 4),
             Center(
               child: FilledButton.tonal(
@@ -154,7 +134,17 @@ class UserProfileScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          const ProfileSelectionScreen(desdeOnboarding: false),
+                          const ProfileSelectionScreen(primeraVez: false),
+                    ),
+                  ),
+                ),
+                _Opcion(
+                  icono: Icons.badge_outlined,
+                  titulo: 'Compartir portafolio',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PortfolioScreen(),
                     ),
                   ),
                 ),
@@ -170,8 +160,8 @@ class UserProfileScreen extends StatelessWidget {
             _Grupo(
               children: [
                 _Opcion(
-                  icono: Icons.settings_outlined,
-                  titulo: 'Configuración',
+                  icono: Icons.info_outline_rounded,
+                  titulo: 'Acerca de Trama',
                   onTap: () => _acercaDe(context),
                 ),
                 _Opcion(
@@ -189,47 +179,20 @@ class UserProfileScreen extends StatelessWidget {
   }
 
   Future<void> _editarPerfil(BuildContext context, AppUser usuario) async {
-    final nombre = TextEditingController(text: usuario.nombre);
-    final carrera = TextEditingController(text: usuario.carrera);
-    final guardar = await showDialog<bool>(
+    final datos = await showDialog<({String nombre, String carrera})>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Editar perfil'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nombre,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nombre'),
-            ),
-            const SizedBox(height: AppSpacing.md - 4),
-            TextField(
-              controller: carrera,
-              decoration: const InputDecoration(labelText: 'Carrera'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
+      builder: (context) => _DialogoEditarPerfil(usuario: usuario),
     );
-    if (guardar == true && nombre.text.trim().isNotEmpty && context.mounted) {
+    if (datos == null || !context.mounted) return;
+    try {
       await context.read<ProfileProvider>().actualizarUsuario(
-        nombre: nombre.text.trim(),
-        carrera: carrera.text.trim(),
+        nombre: datos.nombre,
+        carrera: datos.carrera,
       );
+      if (context.mounted) mostrarAviso(context, 'Perfil actualizado');
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
     }
-    nombre.dispose();
-    carrera.dispose();
   }
 
   void _mostrarLogros(BuildContext context, List<_Logro> logros) {
@@ -286,49 +249,176 @@ class UserProfileScreen extends StatelessWidget {
     showAboutDialog(
       context: context,
       applicationName: 'Trama',
-      applicationVersion: '1.0.0 · Etapa 1 (MVP)',
+      applicationVersion: '2.0.0 · Proyecto final',
       applicationIcon: Image.asset('assets/images/trama_logo.png', width: 48),
       children: const [
         Text(
           'Trama relaciona tus proyectos académicos con las habilidades que '
-          'demuestran. En esta etapa los datos son locales (JSON en assets) '
-          'y los cambios se pierden al cerrar la app. En la Etapa 2 se '
-          'conectará Firebase.',
+          'demuestran y las compara con un perfil profesional. Tus datos se '
+          'guardan en Firebase y solo tú puedes verlos. La comparación es una '
+          'guía de autoevaluación, no una certificación.',
         ),
       ],
     );
   }
 
   Future<void> _cerrarSesion(BuildContext context) async {
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text(
-          'Volverás a la pantalla de inicio y tendrás que elegir de nuevo tu '
-          'objetivo profesional.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.peligro),
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
-    );
-    if (confirmar != true || !context.mounted) return;
-    await context.read<ProfileProvider>().reiniciar();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).clearSnackBars();
-    Navigator.pushAndRemoveUntil(
+    final acepta = await confirmar(
       context,
-      MaterialPageRoute(builder: (context) => const SplashScreen()),
-      (route) => false,
+      titulo: '¿Cerrar sesión?',
+      mensaje: 'Tus proyectos seguirán guardados en tu cuenta.',
+      accion: 'Cerrar sesión',
+      destructiva: true,
+    );
+    if (!acepta || !context.mounted) return;
+    try {
+      // MainShell detecta que la sesión terminó y regresa al acceso.
+      await context.read<SessionProvider>().cerrarSesion();
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
+}
+
+class _DialogoEditarPerfil extends StatefulWidget {
+  final AppUser usuario;
+  const _DialogoEditarPerfil({required this.usuario});
+
+  @override
+  State<_DialogoEditarPerfil> createState() => _DialogoEditarPerfilState();
+}
+
+class _DialogoEditarPerfilState extends State<_DialogoEditarPerfil> {
+  final _formKey = GlobalKey<FormState>();
+  late final _nombre = TextEditingController(text: widget.usuario.nombre);
+  late final _carrera = TextEditingController(text: widget.usuario.carrera);
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _carrera.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Editar perfil'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _nombre,
+              maxLength: 50,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nombre',
+                counterText: '',
+              ),
+              validator: (v) => (v == null || v.trim().length < 3)
+                  ? 'Escribe al menos 3 letras'
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.md - 4),
+            TextFormField(
+              controller: _carrera,
+              maxLength: 60,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Carrera',
+                hintText: 'Ej. Ingeniería en TI',
+                counterText: '',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) return;
+            Navigator.pop(context, (
+              nombre: _nombre.text.trim(),
+              carrera: _carrera.text.trim(),
+            ));
+          },
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+}
+
+class _FotoPerfil extends StatefulWidget {
+  final AppUser? usuario;
+  const _FotoPerfil({required this.usuario});
+
+  @override
+  State<_FotoPerfil> createState() => _FotoPerfilState();
+}
+
+class _FotoPerfilState extends State<_FotoPerfil> {
+  bool _subiendo = false;
+
+  Future<void> _cambiarFoto() async {
+    final perfil = context.read<ProfileProvider>();
+    try {
+      final bytes = await elegirImagen(context);
+      if (bytes == null) return;
+      setState(() => _subiendo = true);
+      await perfil.actualizarFoto(bytes);
+      if (mounted) mostrarAviso(context, 'Foto actualizada');
+    } catch (e) {
+      if (mounted) mostrarError(context, e);
+    } finally {
+      if (mounted) setState(() => _subiendo = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Cambiar foto de perfil',
+      child: GestureDetector(
+        onTap: _subiendo || widget.usuario == null ? null : _cambiarFoto,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            UserAvatar(usuario: widget.usuario, radio: 48),
+            if (_subiendo)
+              const Positioned.fill(
+                child: CircleAvatar(
+                  backgroundColor: Colors.black38,
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              ),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.primario,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.fondo, width: 3),
+                ),
+                child: const Icon(
+                  Icons.photo_camera_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Trama usa tus fotos para la portada de tus proyectos, las capturas de tus evidencias y tu foto de perfil.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Trama usa la cámara para tomar fotos de tus proyectos y evidencias.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

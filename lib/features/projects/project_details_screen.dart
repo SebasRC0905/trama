@@ -1,31 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/app_exception.dart';
 import '../../core/core_theme.dart';
+import '../../core/feedback.dart';
+import '../../core/image_picker_helper.dart';
+import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/stored_image.dart';
 import '../../core/widgets/tech_chip.dart';
 import '../../models/project_model.dart';
 import '../../models/skill_model.dart';
 import '../../providers/profile_provider.dart';
 import '../../providers/projects_provider.dart';
 import '../../services/skill_analyzer.dart';
+import 'project_form_screen.dart';
+
+enum _Accion { editar, eliminar }
 
 class ProjectDetailsScreen extends StatelessWidget {
   final Project proyecto;
 
   const ProjectDetailsScreen({super.key, required this.proyecto});
 
+  Future<void> _ejecutar(
+    BuildContext context,
+    Future<void> Function() accion,
+  ) async {
+    try {
+      await accion();
+    } catch (e) {
+      if (context.mounted) mostrarError(context, e);
+    }
+  }
+
+  Future<void> _eliminar(BuildContext context, Project actual) async {
+    final acepta = await confirmar(
+      context,
+      titulo: '¿Eliminar proyecto?',
+      mensaje:
+          '"${actual.nombre}" y sus evidencias se borrarán de forma '
+          'permanente.',
+      accion: 'Eliminar',
+      destructiva: true,
+    );
+    if (!acepta || !context.mounted) return;
+    final provider = context.read<ProjectsProvider>();
+    // Se regresa a la lista primero; el aviso aparece ahí.
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    try {
+      await provider.eliminar(actual);
+      messenger.showSnackBar(
+        SnackBar(content: Text('"${actual.nombre}" se eliminó')),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.peligro,
+          content: Text(mensajeDeError(e)),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Se recibe el proyecto como argumento, pero se lee la versión más
-    // reciente del provider para reflejar si se destacó o se agregó evidencia.
+    // reciente del provider para reflejar ediciones y evidencias nuevas.
     final provider = context.watch<ProjectsProvider>();
-    final actual = provider.buscarPorId(proyecto.id) ?? proyecto;
+    final actual = provider.buscarPorId(proyecto.id);
+    if (actual == null && provider.cargado) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const EmptyState(
+          icono: Icons.folder_off_outlined,
+          titulo: 'Este proyecto ya no existe',
+          mensaje: 'Pudo haberse eliminado desde otro dispositivo.',
+        ),
+      );
+    }
+    final p = actual ?? proyecto;
     final perfil = context.watch<ProfileProvider>();
     const analizador = SkillAnalyzer();
     final competencias = analizador
-        .habilidadesDe(actual, perfil.habilidades)
+        .habilidadesDe(p, perfil.habilidades)
         .where((h) => h.categoria == SkillCategory.competencia)
         .toList();
     final objetivo = perfil.objetivo;
@@ -47,24 +108,80 @@ class ProjectDetailsScreen extends StatelessWidget {
               ),
             ),
             actions: [
+              _BotonCircular(
+                icono: p.destacado
+                    ? Icons.star_rounded
+                    : Icons.star_border_rounded,
+                color: p.destacado ? AppColors.advertencia : null,
+                tooltip: p.destacado
+                    ? 'Quitar de destacados'
+                    : 'Destacar en mi portafolio',
+                onPressed: () =>
+                    _ejecutar(context, () => provider.alternarDestacado(p)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: _BotonCircular(
-                  icono: actual.destacado
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  color: actual.destacado ? AppColors.advertencia : null,
-                  tooltip: actual.destacado
-                      ? 'Quitar de destacados'
-                      : 'Destacar en mi portafolio',
-                  onPressed: () => provider.alternarDestacado(actual.id),
+                child: Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 2,
+                  shadowColor: Colors.black26,
+                  child: PopupMenuButton<_Accion>(
+                    tooltip: 'Más opciones',
+                    icon: const Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: AppColors.textoPrincipal,
+                    ),
+                    onSelected: (accion) {
+                      if (accion == _Accion.editar) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ProjectFormScreen(proyecto: p),
+                          ),
+                        );
+                      } else {
+                        _eliminar(context, p);
+                      }
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: _Accion.editar,
+                        child: ListTile(
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('Editar'),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: _Accion.eliminar,
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.delete_outline_rounded,
+                            color: AppColors.peligro,
+                          ),
+                          title: Text(
+                            'Eliminar',
+                            style: TextStyle(color: AppColors.peligro),
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
-                tag: 'proyecto-${actual.id}',
-                child: Image.asset(actual.rutaImagen, fit: BoxFit.cover),
+                tag: 'proyecto-${p.id}',
+                child: StoredImage(
+                  imagenId: p.imagenId,
+                  respaldo: p.rutaImagen,
+                ),
               ),
             ),
           ),
@@ -78,7 +195,7 @@ class ProjectDetailsScreen extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 Text(
-                  actual.nombre,
+                  p.nombre,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -96,7 +213,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                           color: AppColors.textoSecundario,
                         ),
                         const SizedBox(width: 6),
-                        Text(actual.fechaTexto),
+                        Text(p.fechaTexto),
                       ],
                     ),
                     Container(
@@ -109,7 +226,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        actual.tipo.etiqueta,
+                        p.tipo.etiqueta,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -123,7 +240,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   _Impacto(
                     cubiertos: analizador.requisitosQueRespalda(
-                      actual,
+                      p,
                       objetivo,
                       perfil.habilidades,
                     ),
@@ -132,8 +249,8 @@ class ProjectDetailsScreen extends StatelessWidget {
                   ),
                 ],
                 const _Titulo('Descripción'),
-                Text(actual.descripcion, style: const TextStyle(height: 1.6)),
-                if (actual.aportacion.isNotEmpty) ...[
+                Text(p.descripcion, style: const TextStyle(height: 1.6)),
+                if (p.aportacion.isNotEmpty) ...[
                   const _Titulo('Mi aportación'),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md - 2),
@@ -152,7 +269,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            actual.aportacion,
+                            p.aportacion,
                             style: const TextStyle(
                               height: 1.5,
                               color: AppColors.textoPrincipal,
@@ -167,9 +284,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final t in actual.tecnologias) TechChip(texto: t),
-                  ],
+                  children: [for (final t in p.tecnologias) TechChip(texto: t)],
                 ),
                 const _Titulo('Habilidades que demuestra'),
                 if (competencias.isEmpty)
@@ -180,31 +295,45 @@ class ProjectDetailsScreen extends StatelessWidget {
                   for (final h in competencias)
                     _FilaHabilidad(nombre: h.nombre),
                 _Titulo(
-                  'Evidencias (${actual.evidencias.length})',
+                  'Evidencias (${p.evidencias.length})',
                   accion: TextButton.icon(
-                    onPressed: () => _agregarEvidencia(context, actual),
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      enableDrag: false,
+                      builder: (context) => _FormularioEvidencia(proyecto: p),
+                    ),
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Agregar'),
                   ),
                 ),
-                if (actual.evidencias.isEmpty)
+                if (p.evidencias.isEmpty)
                   const _SinEvidencias()
                 else
-                  for (final e in actual.evidencias)
-                    _FilaEvidencia(evidencia: e),
+                  for (final e in p.evidencias)
+                    _FilaEvidencia(
+                      evidencia: e,
+                      onEliminar: () async {
+                        final acepta = await confirmar(
+                          context,
+                          titulo: '¿Quitar evidencia?',
+                          mensaje: '"${e.titulo}" se quitará del proyecto.',
+                          accion: 'Quitar',
+                          destructiva: true,
+                        );
+                        if (acepta && context.mounted) {
+                          await _ejecutar(
+                            context,
+                            () => provider.eliminarEvidencia(p, e),
+                          );
+                        }
+                      },
+                    ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  void _agregarEvidencia(BuildContext context, Project proyecto) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => _FormularioEvidencia(proyectoId: proyecto.id),
     );
   }
 }
@@ -363,7 +492,31 @@ IconData _iconoEvidencia(String tipo) => switch (tipo) {
 
 class _FilaEvidencia extends StatelessWidget {
   final Evidence evidencia;
-  const _FilaEvidencia({required this.evidencia});
+  final VoidCallback onEliminar;
+
+  const _FilaEvidencia({required this.evidencia, required this.onEliminar});
+
+  Future<void> _abrir(BuildContext context) async {
+    if (evidencia.tieneImagen) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => _VisorImagen(evidencia: evidencia),
+      );
+      return;
+    }
+    if (evidencia.esEnlace) {
+      final uri = Uri.tryParse(evidencia.valor);
+      final abierto =
+          uri != null &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!abierto && context.mounted) {
+        mostrarAviso(context, 'No se pudo abrir el enlace.', error: true);
+      }
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: evidencia.valor));
+    if (context.mounted) mostrarAviso(context, 'Nombre del archivo copiado');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -374,41 +527,39 @@ class _FilaEvidencia extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () async {
-            await Clipboard.setData(ClipboardData(text: evidencia.valor));
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(
-                    evidencia.esEnlace
-                        ? 'Enlace copiado al portapapeles'
-                        : 'Nombre del archivo copiado',
-                  ),
-                ),
-              );
-          },
+          onTap: () => _abrir(context),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md - 4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md - 4,
+              AppSpacing.md - 4,
+              AppSpacing.xs,
+              AppSpacing.md - 4,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.borde),
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.primarioClaro,
-                    borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  ),
-                  child: Icon(
-                    _iconoEvidencia(evidencia.tipo),
-                    size: 20,
-                    color: AppColors.primario,
-                  ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                  child: evidencia.tieneImagen
+                      ? StoredImage(
+                          imagenId: evidencia.archivoId,
+                          respaldo: 'assets/images/projects/cover_default.png',
+                          width: 40,
+                          height: 40,
+                        )
+                      : Container(
+                          width: 40,
+                          height: 40,
+                          color: AppColors.primarioClaro,
+                          child: Icon(
+                            _iconoEvidencia(evidencia.tipo),
+                            size: 20,
+                            color: AppColors.primario,
+                          ),
+                        ),
                 ),
                 const SizedBox(width: AppSpacing.md - 4),
                 Expanded(
@@ -423,7 +574,11 @@ class _FilaEvidencia extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        evidencia.valor,
+                        evidencia.tieneImagen
+                            ? 'Toca para ver la imagen'
+                            : evidencia.esEnlace
+                            ? evidencia.valor
+                            : '${evidencia.valor} · toca para copiar',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12),
@@ -431,16 +586,70 @@ class _FilaEvidencia extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.copy_rounded,
-                  size: 18,
+                if (evidencia.esEnlace)
+                  const Icon(
+                    Icons.open_in_new_rounded,
+                    size: 18,
+                    color: AppColors.textoSecundario,
+                  ),
+                IconButton(
+                  tooltip: 'Quitar evidencia',
+                  icon: const Icon(Icons.close_rounded, size: 20),
                   color: AppColors.textoSecundario,
-                  semanticLabel: 'Copiar',
+                  onPressed: onEliminar,
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _VisorImagen extends StatelessWidget {
+  final Evidence evidencia;
+  const _VisorImagen({required this.evidencia});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: Stack(
+        children: [
+          Center(
+            child: InteractiveViewer(
+              maxScale: 4,
+              child: StoredImage(
+                imagenId: evidencia.archivoId,
+                respaldo: 'assets/images/projects/cover_default.png',
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Cerrar',
+                  color: Colors.white,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                Expanded(
+                  child: Text(
+                    evidencia.titulo,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -476,8 +685,8 @@ class _SinEvidencias extends StatelessWidget {
 }
 
 class _FormularioEvidencia extends StatefulWidget {
-  final String proyectoId;
-  const _FormularioEvidencia({required this.proyectoId});
+  final Project proyecto;
+  const _FormularioEvidencia({required this.proyecto});
 
   @override
   State<_FormularioEvidencia> createState() => _FormularioEvidenciaState();
@@ -495,6 +704,14 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
   final _titulo = TextEditingController();
   final _valor = TextEditingController();
   String _tipo = 'repositorio';
+  Uint8List? _imagen;
+  bool _guardando = false;
+  bool _faltaImagen = false;
+  // El error se muestra dentro de la hoja: un SnackBar quedaría detrás.
+  String? _error;
+
+  bool get _esCaptura => _tipo == 'captura';
+  bool get _necesitaEnlace => _tipo == 'repositorio' || _tipo == 'enlace';
 
   @override
   void dispose() {
@@ -503,90 +720,236 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
     super.dispose();
   }
 
+  Future<void> _elegirImagen() async {
+    try {
+      final bytes = await elegirImagen(context);
+      if (bytes != null) {
+        setState(() {
+          _imagen = bytes;
+          _faltaImagen = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) mostrarError(context, e);
+    }
+  }
+
   Future<void> _guardar() async {
-    if (!_formKey.currentState!.validate()) return;
+    final valido = _formKey.currentState!.validate();
+    setState(() => _faltaImagen = _esCaptura && _imagen == null);
+    if (!valido || _faltaImagen) return;
+
+    setState(() {
+      _guardando = true;
+      _error = null;
+    });
     final evidencia = Evidence(
       tipo: _tipo,
       titulo: _titulo.text.trim(),
-      valor: _valor.text.trim(),
+      valor: _esCaptura ? 'Imagen' : _valor.text.trim(),
     );
     final messenger = ScaffoldMessenger.of(context);
-    await context.read<ProjectsProvider>().agregarEvidencia(
-      widget.proyectoId,
-      evidencia,
-    );
-    if (!mounted) return;
-    Navigator.pop(context);
-    messenger.showSnackBar(const SnackBar(content: Text('Evidencia agregada')));
+    try {
+      await context.read<ProjectsProvider>().agregarEvidencia(
+        widget.proyecto,
+        evidencia,
+        imagen: _esCaptura ? _imagen : null,
+      );
+      if (!mounted) return;
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Evidencia agregada')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _guardando = false;
+        _error = mensajeDeError(e);
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final necesitaEnlace = _tipo == 'repositorio' || _tipo == 'enlace';
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Agregar evidencia',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: _tipo,
-              decoration: const InputDecoration(labelText: 'Tipo'),
-              items: [
-                for (final e in _tipos.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+    // Mientras se guarda no se puede cerrar la hoja.
+    return PopScope(
+      canPop: !_guardando,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Agregar evidencia',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: _tipo,
+                  decoration: const InputDecoration(labelText: 'Tipo'),
+                  items: [
+                    for (final e in _tipos.entries)
+                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  ],
+                  onChanged: _guardando
+                      ? null
+                      : (v) => setState(() => _tipo = v ?? _tipo),
+                ),
+                const SizedBox(height: AppSpacing.md - 4),
+                TextFormField(
+                  controller: _titulo,
+                  maxLength: 60,
+                  decoration: InputDecoration(
+                    labelText: 'Título',
+                    hintText: _esCaptura
+                        ? 'Ej. Pantalla de inicio'
+                        : 'Ej. Repositorio en GitHub',
+                    counterText: '',
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Escribe un título'
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.md - 4),
+                if (_esCaptura)
+                  _SelectorCaptura(
+                    imagen: _imagen,
+                    error: _faltaImagen,
+                    onElegir: _guardando ? null : _elegirImagen,
+                  )
+                else
+                  TextFormField(
+                    controller: _valor,
+                    keyboardType: _necesitaEnlace
+                        ? TextInputType.url
+                        : TextInputType.text,
+                    decoration: InputDecoration(
+                      labelText: _necesitaEnlace
+                          ? 'Enlace'
+                          : 'Nombre del archivo',
+                      hintText: _necesitaEnlace
+                          ? 'https://github.com/tu-proyecto'
+                          : 'reporte_final.pdf',
+                    ),
+                    validator: (v) {
+                      final texto = v?.trim() ?? '';
+                      if (texto.isEmpty) return 'Este campo es obligatorio';
+                      final uri = Uri.tryParse(texto);
+                      if (_necesitaEnlace &&
+                          (uri == null ||
+                              !uri.scheme.startsWith('http') ||
+                              uri.host.isEmpty)) {
+                        return 'El enlace debe iniciar con http:// o https://';
+                      }
+                      return null;
+                    },
+                  ),
+                const SizedBox(height: AppSpacing.lg),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md - 4),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.peligro,
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(color: AppColors.peligro),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                PrimaryButton(
+                  texto: 'Guardar evidencia',
+                  cargando: _guardando,
+                  onPressed: _guardar,
+                ),
               ],
-              onChanged: (v) => setState(() => _tipo = v ?? _tipo),
             ),
-            const SizedBox(height: AppSpacing.md - 4),
-            TextFormField(
-              controller: _titulo,
-              decoration: const InputDecoration(
-                labelText: 'Título',
-                hintText: 'Ej. Repositorio en GitHub',
-              ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Escribe un título' : null,
-            ),
-            const SizedBox(height: AppSpacing.md - 4),
-            TextFormField(
-              controller: _valor,
-              keyboardType: necesitaEnlace
-                  ? TextInputType.url
-                  : TextInputType.text,
-              decoration: InputDecoration(
-                labelText: necesitaEnlace ? 'Enlace' : 'Nombre del archivo',
-                hintText: necesitaEnlace
-                    ? 'https://github.com/tu-proyecto'
-                    : 'captura_pantalla.png',
-              ),
-              validator: (v) {
-                final texto = v?.trim() ?? '';
-                if (texto.isEmpty) return 'Este campo es obligatorio';
-                if (necesitaEnlace && !texto.startsWith('http')) {
-                  return 'El enlace debe iniciar con http:// o https://';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            PrimaryButton(texto: 'Guardar evidencia', onPressed: _guardar),
-          ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _SelectorCaptura extends StatelessWidget {
+  final Uint8List? imagen;
+  final bool error;
+  final VoidCallback? onElegir;
+
+  const _SelectorCaptura({
+    required this.imagen,
+    required this.error,
+    required this.onElegir,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onElegir,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Container(
+            height: 150,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.primarioClaro,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: error ? AppColors.peligro : AppColors.primarioSuave,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: imagen != null
+                ? Image.memory(imagen!, fit: BoxFit.cover)
+                : const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.add_photo_alternate_outlined,
+                        size: 36,
+                        color: AppColors.primario,
+                      ),
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Elegir imagen',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primario,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        if (error)
+          const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.xs, left: AppSpacing.md),
+            child: Text(
+              'Elige una imagen para la captura',
+              style: TextStyle(fontSize: 12, color: AppColors.peligro),
+            ),
+          ),
+      ],
     );
   }
 }

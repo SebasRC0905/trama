@@ -1,24 +1,38 @@
+/// Datos del estudiante guardados en `usuarios/{uid}`.
 class AppUser {
+  static const avatarPorDefecto = 'assets/images/avatar.png';
+
   final String id;
   final String nombre;
   final String carrera;
-  final String rutaAvatar;
+  final String correo;
+  final String? objetivoId; // id de CareerProfile
+  final String? fotoId; // imagen subida por el usuario
 
   const AppUser({
     required this.id,
     required this.nombre,
     required this.carrera,
-    this.rutaAvatar = 'assets/images/avatar.png',
+    this.correo = '',
+    this.objetivoId,
+    this.fotoId,
   });
 
   String get primerNombre => nombre.trim().split(' ').first;
 
-  AppUser copyWith({String? nombre, String? carrera}) {
+  AppUser copyWith({
+    String? nombre,
+    String? carrera,
+    String? objetivoId,
+    String? fotoId,
+  }) {
     return AppUser(
       id: id,
       nombre: nombre ?? this.nombre,
       carrera: carrera ?? this.carrera,
-      rutaAvatar: rutaAvatar,
+      correo: correo,
+      objetivoId: objetivoId ?? this.objetivoId,
+      fotoId: fotoId ?? this.fotoId,
     );
   }
 
@@ -27,7 +41,17 @@ class AppUser {
       id: id,
       nombre: data['nombre'] as String? ?? 'Estudiante',
       carrera: data['carrera'] as String? ?? '',
-      rutaAvatar: data['rutaAvatar'] as String? ?? 'assets/images/avatar.png',
+      correo: data['correo'] as String? ?? '',
+      objetivoId: data['objetivoId'] as String?,
+      fotoId: data['fotoId'] as String?,
     );
   }
+
+  Map<String, dynamic> toMap() => {
+    'nombre': nombre,
+    'carrera': carrera,
+    'correo': correo,
+    'objetivoId': objetivoId,
+    'fotoId': fotoId,
+  };
 }

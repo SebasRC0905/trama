@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/project_model.dart';
 import '../core_theme.dart';
+import 'stored_image.dart';
 import 'tech_chip.dart';
 
 /// Tarjeta de proyecto para listas: portada, nombre, fecha y tecnologías.
@@ -39,11 +40,11 @@ class ProjectCard extends StatelessWidget {
                 tag: 'proyecto-${proyecto.id}',
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  child: Image.asset(
-                    proyecto.rutaImagen,
+                  child: StoredImage(
+                    imagenId: proyecto.imagenId,
+                    respaldo: proyecto.rutaImagen,
                     width: 64,
                     height: 64,
-                    fit: BoxFit.cover,
                   ),
                 ),
               ),

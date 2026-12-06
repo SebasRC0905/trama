@@ -1,22 +1,11 @@
-import '../models/career_profile_model.dart';
-import '../models/skill_model.dart';
-import '../models/suggestion_model.dart';
 import '../models/user_model.dart';
 
-/// Contrato de acceso al estudiante y a los catálogos de referencia
-/// (perfiles profesionales, habilidades y guías de mejora).
+/// Contrato de acceso a los datos del estudiante (`usuarios/{uid}`), incluido
+/// su objetivo profesional y su foto.
 abstract class ProfileRepository {
-  Future<AppUser> obtenerUsuario();
+  /// Devuelve null si el usuario todavía no tiene documento.
+  Future<AppUser?> obtenerUsuario(String uid);
 
-  Future<void> actualizarUsuario(AppUser usuario);
-
-  Future<void> guardarObjetivo(String? perfilId);
-
-  Future<String?> obtenerObjetivo();
-
-  Future<List<CareerProfile>> obtenerPerfiles();
-
-  Future<List<Skill>> obtenerHabilidades();
-
-  Future<List<Suggestion>> obtenerGuias();
+  /// Crea o actualiza el documento del usuario.
+  Future<void> guardarUsuario(AppUser usuario);
 }

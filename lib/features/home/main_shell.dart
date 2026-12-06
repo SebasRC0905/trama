@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/widgets/trama_navigation_bar.dart';
+import '../../providers/session_provider.dart';
+import '../auth/session_navigation.dart';
 import '../profile/user_profile_screen.dart';
 import '../projects/project_list_screen.dart';
 import '../skills/skills_screen.dart';
@@ -18,6 +21,32 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late int _indice = widget.indiceInicial;
+  SessionProvider? _sesion;
+  bool _saliendo = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sesion = context.read<SessionProvider>();
+    if (!identical(sesion, _sesion)) {
+      _sesion?.removeListener(_revisarSesion);
+      _sesion = sesion..addListener(_revisarSesion);
+    }
+  }
+
+  // Si la sesión termina (el usuario la cerró o Firebase la invalidó, por
+  // ejemplo al borrar la cuenta), se regresa a la pantalla de acceso.
+  void _revisarSesion() {
+    if (_saliendo || !mounted || _sesion!.autenticado) return;
+    _saliendo = true;
+    irAlAcceso(context);
+  }
+
+  @override
+  void dispose() {
+    _sesion?.removeListener(_revisarSesion);
+    super.dispose();
+  }
 
   void _irA(int indice) => setState(() => _indice = indice);
 

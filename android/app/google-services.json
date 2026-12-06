@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "642219967441",
+    "project_id": "trama-upmh-9b",
+    "storage_bucket": "trama-upmh-9b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:642219967441:android:5906998939fc96ef2616f0",
+        "android_client_info": {
+          "package_name": "mx.edu.upmh.trama"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgbQ8Y62MM1L-t_7iuU0hmFuIbsL4Ny6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

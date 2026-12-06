@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/core_theme.dart';
 import '../../providers/profile_provider.dart';
-import '../../providers/projects_provider.dart';
-import '../home/main_shell.dart';
+import '../../providers/session_provider.dart';
+import '../auth/session_navigation.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -27,11 +27,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _cargarDatos() async {
     setState(() => _error = null);
-    final proyectos = context.read<ProjectsProvider>();
+    final sesion = context.read<SessionProvider>();
     final perfil = context.read<ProfileProvider>();
     await Future.wait([
-      if (!proyectos.cargado) proyectos.cargar(),
-      if (!perfil.cargado) perfil.cargar(),
+      if (!perfil.catalogoCargado) perfil.cargarCatalogo(),
+      // Firebase recuerda la sesión: se espera a saber si ya había una.
+      sesion.esperarEstadoInicial(),
       Future.delayed(const Duration(milliseconds: 1200)),
       // Las ilustraciones del onboarding se cargan aquí para que no
       // aparezcan de golpe al cambiar de pantalla.
@@ -39,20 +40,24 @@ class _SplashScreenState extends State<SplashScreen> {
         precacheImage(AssetImage('assets/images/onboarding_$i.png'), context),
     ]);
     if (!mounted) return;
-    setState(() {
-      _error = proyectos.error ?? perfil.error;
-      _listo = _error == null;
-    });
+    if (perfil.errorCatalogo != null) {
+      setState(() => _error = perfil.errorCatalogo);
+      return;
+    }
+    final usuario = sesion.usuario;
+    if (usuario == null) {
+      setState(() => _listo = true);
+      return;
+    }
+    // Con sesión guardada se entra directo, sin pasar por el onboarding.
+    await entrarALaApp(context);
+    if (mounted && perfil.error != null) setState(() => _error = perfil.error);
   }
 
   void _comenzar() {
-    final tieneObjetivo = context.read<ProfileProvider>().objetivo != null;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) =>
-            tieneObjetivo ? const MainShell() : const OnboardingScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const OnboardingScreen()),
     );
   }
 

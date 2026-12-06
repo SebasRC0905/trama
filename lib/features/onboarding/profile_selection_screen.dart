@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/core_theme.dart';
+import '../../core/feedback.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/profile_icon.dart';
 import '../../core/widgets/search_field.dart';
@@ -10,11 +11,11 @@ import '../../providers/profile_provider.dart';
 import '../home/main_shell.dart';
 
 class ProfileSelectionScreen extends StatefulWidget {
-  /// true cuando se llega desde el onboarding; false cuando el usuario
-  /// cambia su objetivo desde su perfil.
-  final bool desdeOnboarding;
+  /// true después de crear la cuenta; false cuando el usuario cambia su
+  /// objetivo desde su perfil.
+  final bool primeraVez;
 
-  const ProfileSelectionScreen({super.key, this.desdeOnboarding = true});
+  const ProfileSelectionScreen({super.key, this.primeraVez = true});
 
   @override
   State<ProfileSelectionScreen> createState() => _ProfileSelectionScreenState();
@@ -23,6 +24,7 @@ class ProfileSelectionScreen extends StatefulWidget {
 class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
   String _busqueda = '';
   String? _seleccionadoId;
+  bool _guardando = false;
 
   @override
   void initState() {
@@ -44,18 +46,25 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
     final provider = context.read<ProfileProvider>();
     final perfil = provider.perfilPorId(_seleccionadoId!);
     if (perfil == null) return;
-    await provider.seleccionarObjetivo(perfil);
+    setState(() => _guardando = true);
+    try {
+      await provider.seleccionarObjetivo(perfil);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _guardando = false);
+        mostrarError(context, e);
+      }
+      return;
+    }
     if (!mounted) return;
-    if (widget.desdeOnboarding) {
+    if (widget.primeraVez) {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (context) => const MainShell()),
         (route) => false,
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tu objetivo ahora es ${perfil.puesto}')),
-      );
+      mostrarAviso(context, 'Tu objetivo ahora es ${perfil.puesto}');
       Navigator.pop(context);
     }
   }
@@ -124,9 +133,8 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
                 AppSpacing.lg,
               ),
               child: PrimaryButton(
-                texto: widget.desdeOnboarding
-                    ? 'Continuar'
-                    : 'Guardar objetivo',
+                texto: widget.primeraVez ? 'Continuar' : 'Guardar objetivo',
+                cargando: _guardando,
                 onPressed: _seleccionadoId == null ? null : _continuar,
               ),
             ),

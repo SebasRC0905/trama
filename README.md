@@ -1,101 +1,138 @@
 # Trama — Demuestra lo que sabes hacer
 
-Aplicación móvil en Flutter que conecta los proyectos académicos de un estudiante
-con las habilidades profesionales que demuestran, lo compara con un perfil laboral
-de referencia y le sugiere acciones para seguir creciendo.
+## 1. Identificación
 
-Proyecto final de **Programación Móvil · 9° B · UPMH** (Ruta B — problemática social).
-Este repositorio corresponde a la **Etapa 1 (MVP con datos locales, sin Firebase)**.
+| | |
+| --- | --- |
+| Proyecto | Trama |
+| Integrantes | Irving Geovanni Aguilar García · Josué Martínez Rubio · Sebastián Ruiz Cortes |
+| Grupo | 9° B · Programación Móvil · UPMH |
+| Docente | Mtro. Mario Alberto Gea Pérez |
+| Ruta | B — Problemática social |
 
-## Cómo ejecutar
+## 2. Descripción
 
-```bash
-flutter pub get
-flutter run          # en un emulador, dispositivo o Chrome
-flutter test         # pruebas unitarias y de widgets
-flutter analyze
+Durante la universidad los estudiantes hacen proyectos que demuestran habilidades
+reales, pero rara vez los organizan como evidencias cuando buscan prácticas o su
+primer empleo. **Trama** es una app móvil para estudiantes de últimos cuatrimestres y
+recién egresados: registran sus proyectos con tecnologías y evidencias, la app agrupa
+las habilidades que respaldan, las compara con un perfil profesional (por ejemplo,
+*Desarrollador Móvil Jr.*) y sugiere acciones para cubrir lo que falta.
+
+La comparación es una guía de autoevaluación con reglas visibles; no es una
+certificación ni una probabilidad de contratación.
+
+## 3. Funcionalidades
+
+| Función | Estado |
+| --- | --- |
+| Registro, inicio y cierre de sesión con Firebase Authentication (correo y contraseña), recuperación de contraseña y sesión recordada | Terminada |
+| CRUD de proyectos en Cloud Firestore: crear, consultar (en tiempo real), editar y eliminar con confirmación | Terminada |
+| Evidencias por proyecto: enlaces (se abren en el navegador), documentos y capturas con imagen; se pueden agregar y quitar | Terminada |
+| Imágenes: portada del proyecto, capturas de evidencias y foto de perfil desde cámara o galería, guardadas en Firestore | Terminada (ver decisión técnica) |
+| Perfil del estudiante guardado en Firestore: nombre, carrera, foto y objetivo profesional | Terminada |
+| Catálogo con búsqueda (nombre, descripción, tecnología), filtros (Universidad, Personales, Destacados) y orden | Terminada |
+| Mis habilidades, comparación con el perfil (porcentaje de preparación) y sugerencias con guía paso a paso | Terminada |
+| **Funcionalidad complementaria:** *Mi portafolio*, un resumen con objetivo, habilidades y proyectos (destacados primero, con enlaces) para compartir o copiar | Terminada |
+| Proyectos de ejemplo cargables a la cuenta para explorar la app | Terminada |
+| APK de la versión final (`app-release.apk`, 56 MB), probado en un emulador Android 16 (API 36) | Terminada |
+
+**Flujo principal:** Splash → Onboarding → Registro o inicio de sesión → elegir objetivo
+profesional → Inicio (preparación y siguiente paso) → Mis proyectos (agregar, editar,
+eliminar, evidencias) → Mis habilidades → Comparación → Sugerencias → Mi portafolio.
+
+Validaciones y errores: los formularios validan campos obligatorios, formato de correo,
+longitud de contraseña, confirmación, enlaces `http(s)` y tamaño de imagen. Los errores
+de Firebase se muestran en español (credenciales incorrectas, correo en uso, sin
+conexión, permisos) y las pantallas muestran estados de carga, vacío y error con opción
+de reintentar. Si la sesión termina (por ejemplo, porque se borró la cuenta), la app
+regresa a la pantalla de acceso.
+
+Sin conexión: Firestore guarda los cambios primero en el teléfono y los sube solo cuando
+vuelve la red, así que crear o editar un proyecto sin internet no falla ni se duplica.
+
+Limitación conocida: si Android cierra la app mientras la cámara está abierta (poca
+memoria), la foto tomada se pierde y hay que volver a elegirla.
+
+## 4. Tecnologías
+
+- Flutter 3.47 / Dart 3.13
+- Firebase: `firebase_core`, `firebase_auth`, `cloud_firestore`
+- `provider` (estado), `image_picker` (cámara y galería), `share_plus` (compartir),
+  `url_launcher` (abrir enlaces), `flutter_localizations` (textos en español)
+
+## 5. Datos y arquitectura
+
+```
+usuarios/{uid}                  nombre, carrera, correo, objetivoId, fotoId
+usuarios/{uid}/proyectos/{id}   nombre, descripcion, aportacion, fecha, tipo, tecnologias,
+                                habilidades, evidencias[], destacado, imagenId, enlace
+usuarios/{uid}/archivos/{id}    datos (bytes de la imagen), tipo, tamano
 ```
 
-## Cumplimiento de la Etapa 1
+Las reglas de [firestore.rules](firestore.rules) solo permiten a cada usuario leer y
+escribir su propio documento y sus subcolecciones.
 
-| Requisito | Dónde está |
-| --- | --- |
-| Flujo de entrada (Splash y Onboarding) | `features/onboarding/splash_screen.dart`, `onboarding_screen.dart` (3 páginas) |
-| Navegación entre al menos 4 pantallas | 11 pantallas + barra inferior (`features/home/main_shell.dart`) |
-| Listado con búsqueda y filtros | `features/projects/project_list_screen.dart` (búsqueda por nombre/tecnología, filtros Universidad/Personales/Destacados y orden) |
-| Detalle que recibe argumentos | `ProjectDetailsScreen(proyecto: ...)` en `features/projects/project_details_screen.dart` |
-| Estado compartido con Provider | `ProjectsProvider` (proyectos, destacados, evidencias), `ProfileProvider` (usuario y objetivo) y un `ProxyProvider2` que recalcula el `SkillsReport` |
-| Tema global | `core/core_theme.dart` (`AppColors`, `AppSpacing`, `AppRadius`, `buildTramaTheme()`) |
-| Componentes reutilizables propios | `core/widgets/`: `ProjectCard`, `TechChip`, `PrimaryButton`, `TramaNavigationBar`, `ProgressRing`, `SkillProgressTile`, `StatusBadge`, `SearchField`, `ProfileIcon`, `SectionTitle`, `EmptyState` |
-| Assets propios en `pubspec.yaml` | `assets/images/` (logo, ilustraciones, avatar, portadas) y `assets/data/` (JSON) |
-| Capa de datos con Model y Repository | `models/` y `repositories/` (contratos abstractos + implementación local) |
+**Decisión técnica — imágenes:** Firebase Storage exige el plan Blaze (de pago) en
+proyectos nuevos. Como mecanismo equivalente, cada imagen se comprime al elegirla
+(máximo 1080 px, calidad 70) y se guarda como documento en `archivos` (límite de
+900 KB por imagen). Todo pasa por el contrato `MediaRepository`, así que cambiar a
+Storage solo requiere otra implementación.
 
-## Pantallas
-
-1. **Splash** — carga los datos y muestra la marca.
-2. **Onboarding** — 3 páginas con "Saltar".
-3. **Selección de perfil** — objetivo profesional con buscador.
-4. **Inicio** — preparación para el objetivo, datos rápidos, siguiente paso y proyectos destacados.
-5. **Mis proyectos** — lista con búsqueda, filtros y orden; botón para agregar.
-6. **Detalle del proyecto** — descripción, aportación, tecnologías, habilidades y evidencias (se pueden agregar).
-7. **Mis habilidades** — dona por estado, filtros y nivel de cada habilidad.
-8. **Comparación con perfil** — porcentaje de preparación, requisitos y "¿Cómo se calcula?".
-9. **Sugerencias de mejora** — guías paso a paso para lo que falta.
-10. **Registro de proyecto** — formulario con validación y vista previa de habilidades.
-11. **Perfil de usuario** — editar perfil, objetivo, logros, acerca de y cerrar sesión.
-
-## Estructura
+Los catálogos de referencia (perfiles profesionales, habilidades y guías) son datos
+fijos del equipo y viven en `assets/data/*.json`.
 
 ```
 lib/
-├── main.dart                 # MultiProvider y elección de los repositorios
-├── core/                     # tema y componentes reutilizables
-├── models/                   # Project, Skill, CareerProfile, Suggestion, AppUser, análisis
-├── repositories/             # contratos + implementación local (JSON en assets)
-├── services/skill_analyzer.dart  # reglas de comparación (fuera de la interfaz)
-├── providers/                # estado compartido (ChangeNotifier)
-└── features/                 # pantallas: onboarding, home, projects, skills, profile
-assets/
-├── data/                     # projects.json, skills.json, profiles.json, suggestions.json, user.json
-└── images/                   # logo, onboarding, avatar y portadas de proyectos
+├── main.dart          # inicializa Firebase y conecta repositorios con providers
+├── core/              # tema, mensajes, selector de imágenes y widgets reutilizables
+├── models/            # Project, Evidence, AppUser, Skill, CareerProfile, Suggestion...
+├── repositories/      # contratos + implementaciones Firebase y en memoria (pruebas)
+├── services/          # SkillAnalyzer (reglas), MediaService, PortfolioService
+├── providers/         # SessionProvider, ProjectsProvider, ProfileProvider
+└── features/          # auth, onboarding, home, projects, skills, portfolio, profile
 ```
 
-## Reglas de comparación (visibles en la app)
+Las pantallas solo usan providers; los providers usan contratos de repositorio. Las
+pruebas (`test/`) reemplazan Firebase por repositorios en memoria.
+
+## 6. Instalación y uso
+
+Requisitos: Flutter 3.47 o superior, Android SDK y el NDK 28.2.13676358 (desde Android
+Studio: *SDK Manager → SDK Tools → NDK (Side by side)*).
+
+```bash
+flutter pub get
+flutter run
+flutter test
+```
+
+El proyecto ya está conectado al proyecto de Firebase `trama-upmh-9b`
+(`lib/firebase_options.dart` y `android/app/google-services.json`). Para generar el APK:
+
+```bash
+flutter build apk --release
+```
+
+El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Se instala copiándolo
+al teléfono y abriéndolo (hay que permitir la instalación de apps de origen desconocido).
+
+Para probar: crea una cuenta desde la app y, en *Mis proyectos*, toca
+**Cargar proyectos de ejemplo**.
+
+## 7. Evidencias
+
+Pendiente: agregar capturas de las pantallas principales y de las pruebas.
+`flutter test` ejecuta 28 pruebas automáticas (registro, inicio de sesión, CRUD,
+filtros, comparación, portafolio, perfil, cierre de sesión inesperado, reintentos y
+reglas de habilidades).
+
+## Reglas de comparación
 
 - Un proyecto **respalda** una habilidad si la tiene asociada o si usa una de sus
   tecnologías (por ejemplo, `MySQL` respalda *Bases de datos*).
 - 0 proyectos → **por desarrollar** · 1 → **en desarrollo** (básico) · 2 → **demostrada**
   (intermedio) · 3 o más → avanzado.
 - **Preparación** = (demostradas × 1 + en desarrollo × 0.5) ÷ requisitos del perfil.
-
-Es una guía de autoevaluación: no es una certificación ni una probabilidad de contratación.
-Los proyectos incluidos son **datos de ejemplo**.
-
-## Etapa 2: conectar Firebase
-
-La interfaz y los providers solo conocen los contratos `ProjectRepository` y
-`ProfileRepository`. Para usar Firestore basta con crear las implementaciones y cambiar
-dos líneas de `main.dart`:
-
-```dart
-// Etapa 1
-final ProjectRepository proyectos = LocalProjectRepository();
-final ProfileRepository perfil = LocalProfileRepository();
-
-// Etapa 2
-final ProjectRepository proyectos = FirebaseProjectRepository();
-final ProfileRepository perfil = FirebaseProfileRepository();
-```
-
-Los modelos ya tienen `fromMap(id, data)` y `toMap()` con el formato de un documento
-de Firestore, como en Vivero+.
-
-## Equipo
-
-| Integrante | Responsabilidad principal |
-| --- | --- |
-| Irving Geovanni Aguilar García | Flujo de entrada y catálogo de proyectos |
-| Josué Martínez Rubio | Detalle de proyectos y evidencias |
-| Sebastián Ruiz Cortes | Perfil de habilidades, comparación y estado compartido |
 
 El uso de herramientas de IA está registrado en [AI_LOG.md](AI_LOG.md).

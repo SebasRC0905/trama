@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/core_theme.dart';
+import '../../core/feedback.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/project_card.dart';
 import '../../core/widgets/search_field.dart';
 import '../../models/project_model.dart';
 import '../../providers/projects_provider.dart';
-import 'add_project_screen.dart';
+import '../../services/sample_projects_service.dart';
 import 'project_details_screen.dart';
+import 'project_form_screen.dart';
 
 enum _Orden { recientes, antiguos, alfabetico }
 
@@ -25,6 +27,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   String _filtro = 'Todos';
   String _busqueda = '';
   _Orden _orden = _Orden.recientes;
+  bool _cargandoEjemplos = false;
 
   List<Project> _aplicarFiltros(List<Project> proyectos) {
     final texto = _busqueda.trim().toLowerCase();
@@ -167,11 +170,29 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         tooltip: 'Agregar proyecto',
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const AddProjectScreen()),
+          MaterialPageRoute(builder: (context) => const ProjectFormScreen()),
         ),
         child: const Icon(Icons.add_rounded, size: 28),
       ),
     );
+  }
+
+  Future<void> _cargarEjemplos(ProjectsProvider provider) async {
+    setState(() => _cargandoEjemplos = true);
+    try {
+      final ejemplos = await SampleProjectsService().obtenerEjemplos();
+      await provider.cargarEjemplos(ejemplos);
+      if (mounted) {
+        mostrarAviso(
+          context,
+          'Se agregaron ${ejemplos.length} proyectos de ejemplo',
+        );
+      }
+    } catch (e) {
+      if (mounted) mostrarError(context, e);
+    } finally {
+      if (mounted) setState(() => _cargandoEjemplos = false);
+    }
   }
 
   Widget _contenido(ProjectsProvider provider, List<Project> proyectos) {
@@ -181,12 +202,28 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     if (provider.error != null) {
       return EmptyState(
         icono: Icons.cloud_off_rounded,
-        titulo: 'Algo salió mal',
+        titulo: 'No se pudieron cargar tus proyectos',
         mensaje: provider.error!,
         accion: OutlinedButton(
-          onPressed: provider.cargar,
+          onPressed: provider.reintentar,
           child: const Text('Reintentar'),
         ),
+      );
+    }
+    if (provider.proyectos.isEmpty) {
+      return EmptyState(
+        icono: Icons.folder_open_rounded,
+        titulo: 'Aún no tienes proyectos',
+        mensaje:
+            'Registra tu primer proyecto con el botón +. También puedes '
+            'cargar algunos ejemplos para explorar la app.',
+        accion: _cargandoEjemplos
+            ? const CircularProgressIndicator()
+            : OutlinedButton.icon(
+                onPressed: () => _cargarEjemplos(provider),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Cargar proyectos de ejemplo'),
+              ),
       );
     }
     if (proyectos.isEmpty) {
