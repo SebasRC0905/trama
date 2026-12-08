@@ -28,7 +28,7 @@ certificación ni una probabilidad de contratación.
 | --- | --- |
 | Registro, inicio y cierre de sesión con Firebase Authentication (correo y contraseña), recuperación de contraseña y sesión recordada | Terminada |
 | CRUD de proyectos en Cloud Firestore: crear, consultar (en tiempo real), editar y eliminar con confirmación | Terminada |
-| Evidencias por proyecto: enlaces (se abren en el navegador), documentos y capturas con imagen; se pueden agregar y quitar | Terminada |
+| Evidencias por proyecto: repositorios y enlaces que se abren en el navegador, capturas que se pueden ampliar y documentos registrados por nombre de archivo. Se pueden agregar y quitar desde el detalle | Terminada |
 | Imágenes: portada del proyecto, capturas de evidencias y foto de perfil desde cámara o galería, guardadas en Firestore | Terminada (ver decisión técnica) |
 | Perfil del estudiante guardado en Firestore: nombre, carrera, foto y objetivo profesional | Terminada |
 | Catálogo con búsqueda (nombre, descripción, tecnología), filtros (Universidad, Personales, Destacados) y orden | Terminada |
