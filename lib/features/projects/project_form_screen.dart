@@ -116,8 +116,8 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     if (elegida != null) setState(() => _fecha = elegida);
   }
 
-  /// Proyecto con lo capturado hasta ahora; se usa para la vista previa y
-  /// para guardar.
+  /// Convierte los campos del formulario en el proyecto que usan la vista
+  /// previa y el guardado.
   Project _borrador() {
     final enlace = _enlace.text.trim();
     final base =
@@ -140,6 +140,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
       enlace: enlace,
       tecnologias: List.of(_tecnologias),
       habilidades: _habilidades.toList(),
+      // En edición, copyWith conserva las evidencias existentes.
       evidencias: _esEdicion ? null : _evidenciaDelEnlace(enlace),
     );
   }
@@ -158,6 +159,18 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
         valor: enlace,
       ),
     ];
+  }
+
+  String? _validarEnlaceOpcional(String? valor) {
+    final texto = valor?.trim() ?? '';
+    if (texto.isEmpty) return null;
+
+    final uri = Uri.tryParse(texto);
+    final valido =
+        uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+    return valido ? null : 'Escribe un enlace válido (https://...)';
   }
 
   Future<void> _guardar() async {
@@ -386,18 +399,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                             ? null
                             : 'Se guardará como evidencia del proyecto.',
                       ),
-                      validator: (v) {
-                        final texto = v?.trim() ?? '';
-                        if (texto.isEmpty) return null;
-                        final uri = Uri.tryParse(texto);
-                        final valido =
-                            uri != null &&
-                            (uri.scheme == 'http' || uri.scheme == 'https') &&
-                            uri.host.isNotEmpty;
-                        return valido
-                            ? null
-                            : 'Escribe un enlace válido (https://...)';
-                      },
+                      validator: _validarEnlaceOpcional,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     // Aviso junto al botón: un SnackBar flotante lo taparía.

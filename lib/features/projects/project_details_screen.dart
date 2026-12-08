@@ -66,6 +66,27 @@ class ProjectDetailsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _quitarEvidencia(
+    BuildContext context,
+    ProjectsProvider provider,
+    Project proyecto,
+    Evidence evidencia,
+  ) async {
+    final acepta = await confirmar(
+      context,
+      titulo: '¿Quitar evidencia?',
+      mensaje: '"${evidencia.titulo}" se quitará del proyecto.',
+      accion: 'Quitar',
+      destructiva: true,
+    );
+    if (!acepta || !context.mounted) return;
+
+    await _ejecutar(
+      context,
+      () => provider.eliminarEvidencia(proyecto, evidencia),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Se recibe el proyecto como argumento, pero se lee la versión más
@@ -85,6 +106,8 @@ class ProjectDetailsScreen extends StatelessWidget {
     final p = actual ?? proyecto;
     final perfil = context.watch<ProfileProvider>();
     const analizador = SkillAnalyzer();
+    // La lista muestra competencias; el contador del objetivo también puede
+    // incluir tecnologías requeridas por el perfil.
     final competencias = analizador
         .habilidadesDe(p, perfil.habilidades)
         .where((h) => h.categoria == SkillCategory.competencia)
@@ -313,21 +336,8 @@ class ProjectDetailsScreen extends StatelessWidget {
                   for (final e in p.evidencias)
                     _FilaEvidencia(
                       evidencia: e,
-                      onEliminar: () async {
-                        final acepta = await confirmar(
-                          context,
-                          titulo: '¿Quitar evidencia?',
-                          mensaje: '"${e.titulo}" se quitará del proyecto.',
-                          accion: 'Quitar',
-                          destructiva: true,
-                        );
-                        if (acepta && context.mounted) {
-                          await _ejecutar(
-                            context,
-                            () => provider.eliminarEvidencia(p, e),
-                          );
-                        }
-                      },
+                      onEliminar: () =>
+                          _quitarEvidencia(context, provider, p, e),
                     ),
               ],
             ),
