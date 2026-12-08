@@ -11,6 +11,7 @@ import '../../providers/projects_provider.dart';
 import '../projects/project_form_screen.dart';
 import '../projects/project_details_screen.dart';
 
+// Lista de sugerencias que genera SkillAnalyzer para lo que falta.
 class SuggestionsScreen extends StatelessWidget {
   const SuggestionsScreen({super.key});
 
@@ -65,6 +66,7 @@ class SuggestionsScreen extends StatelessWidget {
   }
 }
 
+// Tarjeta de una sugerencia con su estado y el botón Ver guía.
 class _TarjetaSugerencia extends StatelessWidget {
   final Suggestion sugerencia;
   final SkillStatus? estado;
@@ -170,6 +172,8 @@ class _TarjetaSugerencia extends StatelessWidget {
   }
 }
 
+// Hoja inferior con los pasos de la guía y el botón Registrar un proyecto,
+// que abre el formulario con la habilidad ya marcada.
 class _Guia extends StatelessWidget {
   final Suggestion sugerencia;
   const _Guia({required this.sugerencia});

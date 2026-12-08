@@ -9,8 +9,11 @@ import '../../providers/profile_provider.dart';
 import '../../providers/session_provider.dart';
 import 'session_navigation.dart';
 
+// Expresión regular para revisar que el correo tenga forma usuario@dominio.algo.
 final _formatoCorreo = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$');
 
+// Validador del campo de correo: devuelve el mensaje de error o null si está bien.
+// Se reutiliza en el diálogo de recuperar contraseña.
 String? validarCorreo(String? valor) {
   final texto = valor?.trim() ?? '';
   if (texto.isEmpty) return 'Escribe tu correo';
@@ -27,16 +30,20 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  // Llave del formulario: permite validar todos los campos con validate().
   final _formKey = GlobalKey<FormState>();
+  // Un controlador por campo para leer lo que escribe el usuario.
   final _nombre = TextEditingController();
   final _correo = TextEditingController();
   final _contrasena = TextEditingController();
   final _confirmacion = TextEditingController();
+  // false = modo Iniciar sesión, true = modo Registrarse.
   bool _esRegistro = false;
   bool _ocultarContrasena = true;
   // Ocupado durante todo el envío: autenticación y carga de datos.
   bool _enviando = false;
 
+  // Libera los controladores al salir de la pantalla.
   @override
   void dispose() {
     _nombre.dispose();
@@ -46,11 +53,14 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+  // Cambia entre Iniciar sesión y Registrarse y limpia los errores del formulario.
   void _cambiarModo(int indice) {
     setState(() => _esRegistro = indice == 1);
     _formKey.currentState?.reset();
   }
 
+  // Botón Entrar / Crear cuenta. Primero valida el formulario; si algo está mal,
+  // los campos se marcan en rojo y no se envía nada.
   Future<void> _enviar() async {
     FocusScope.of(context).unfocus();
     if (_enviando || !_formKey.currentState!.validate()) return;
@@ -59,6 +69,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final perfil = context.read<ProfileProvider>();
     final correo = _correo.text.trim();
     try {
+      // Registro: crea la cuenta en Firebase y guarda el nombre en el perfil.
       if (_esRegistro) {
         final nombre = _nombre.text.trim();
         await sesion.registrar(
@@ -68,20 +79,24 @@ class _AuthScreenState extends State<AuthScreen> {
         );
         await perfil.completarRegistro(sesion.usuario!, nombre: nombre);
       } else {
+        // Inicio de sesión con correo y contraseña.
         await sesion.iniciarSesion(
           correo: correo,
           contrasena: _contrasena.text,
         );
       }
       if (!mounted) return;
+      // Si todo salió bien, abre la app (o la elección de objetivo si es nuevo).
       await entrarALaApp(context);
     } catch (e) {
+      // Cualquier error (contraseña incorrecta, sin internet...) se muestra en un aviso rojo.
       if (mounted) mostrarError(context, e);
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
   }
 
+  // Abre el diálogo para escribir el correo y pide a Firebase el correo de recuperación.
   Future<void> _recuperarContrasena() async {
     final correo = await showDialog<String>(
       context: context,
@@ -101,6 +116,8 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  // La pantalla se dibuja según el modo: en registro aparecen los campos de
+  // nombre y confirmación de contraseña.
   @override
   Widget build(BuildContext context) {
     final procesando = context.watch<SessionProvider>().procesando || _enviando;
@@ -139,6 +156,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.lg),
+                    // Pestañas Iniciar sesión | Registrarse.
                     SegmentedTabs(
                       indice: _esRegistro ? 1 : 0,
                       opciones: const ['Iniciar sesión', 'Registrarse'],
@@ -155,6 +173,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           labelText: 'Nombre completo',
                           prefixIcon: Icon(Icons.person_outline_rounded),
                         ),
+                        // El nombre debe tener al menos 3 letras.
                         validator: (v) => (v == null || v.trim().length < 3)
                             ? 'Escribe tu nombre (mínimo 3 letras)'
                             : null,
@@ -191,6 +210,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ? 'Usa al menos 6 caracteres.'
                             : null,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        // Botón del ojo para mostrar u ocultar la contraseña.
                         suffixIcon: IconButton(
                           tooltip: _ocultarContrasena
                               ? 'Mostrar contraseña'
@@ -205,6 +225,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                       ),
+                      // La contraseña es obligatoria y en el registro debe tener 6 caracteres o más.
                       validator: (v) {
                         if (v == null || v.isEmpty) {
                           return 'Escribe tu contraseña';
@@ -226,6 +247,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           labelText: 'Confirmar contraseña',
                           prefixIcon: Icon(Icons.lock_reset_rounded),
                         ),
+                        // La confirmación debe ser igual a la contraseña.
                         validator: (v) => v != _contrasena.text
                             ? 'Las contraseñas no coinciden'
                             : null,
@@ -240,6 +262,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                       ),
                     const SizedBox(height: AppSpacing.lg),
+                    // Botón principal; muestra el indicador de carga mientras se envía.
                     PrimaryButton(
                       texto: _esRegistro ? 'Crear cuenta' : 'Entrar',
                       cargando: procesando,
@@ -256,6 +279,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 }
 
+// Diálogo de "¿Olvidaste tu contraseña?": pide el correo y lo valida.
 class _DialogoRecuperacion extends StatefulWidget {
   final String correoInicial;
   const _DialogoRecuperacion({required this.correoInicial});

@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../models/skill_analysis_model.dart';
 import '../core_theme.dart';
 
+// Color por estado: verde demostrada, naranja en desarrollo, rojo por desarrollar.
 Color colorDeEstado(SkillStatus estado) => switch (estado) {
   SkillStatus.demostrada => AppColors.exito,
   SkillStatus.enDesarrollo => AppColors.advertencia,
   SkillStatus.porDesarrollar => AppColors.peligro,
 };
 
+// Icono por estado, para que el estado no dependa solo del color.
 IconData iconoDeEstado(SkillStatus estado) => switch (estado) {
   SkillStatus.demostrada => Icons.check_circle_rounded,
   SkillStatus.enDesarrollo => Icons.timelapse_rounded,

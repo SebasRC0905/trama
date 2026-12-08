@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core_theme.dart';
 
+// Mensaje para pantallas sin datos: icono, título, explicación y un botón
+// opcional (por ejemplo "Aún no tienes proyectos").
 class EmptyState extends StatelessWidget {
   final IconData icono;
   final String titulo;

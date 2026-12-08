@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/core_theme.dart';
 import '../auth/auth_screen.dart';
 
+// Datos de cada página del onboarding: ilustración, título y texto.
 class _Pagina {
   final String imagen;
   final String titulo;
@@ -28,6 +29,7 @@ const _paginas = [
   ),
 ];
 
+// Presentación de 3 páginas que explica la app antes de crear la cuenta.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -47,6 +49,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  // Botón Saltar o fin del onboarding: abre la pantalla de inicio de sesión.
   void _irAlAcceso() {
     Navigator.push(
       context,
@@ -54,6 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  // Botón de flecha: pasa a la siguiente página o, en la última, va al acceso.
   void _siguiente() {
     if (_esUltima) {
       _irAlAcceso();
@@ -65,6 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  // PageView permite deslizar entre páginas; abajo están los puntos y la flecha.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -154,6 +159,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
+// Contenido de una página: imagen arriba y textos abajo.
 class _ContenidoPagina extends StatelessWidget {
   final _Pagina pagina;
   const _ContenidoPagina(this.pagina);

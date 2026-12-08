@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core_theme.dart';
 
+// Título de sección con un enlace opcional a la derecha ("Ver todos").
 class SectionTitle extends StatelessWidget {
   final String texto;
   final String? accion;

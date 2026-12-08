@@ -14,16 +14,19 @@ class MediaService {
 
   MediaService(this._repository, {required this._uidActual});
 
+  // uid del usuario conectado; si no hay sesión no deja subir imágenes.
   String get _uid =>
       _uidActual() ??
       (throw const AppException('Inicia sesión para guardar imágenes.'));
 
+  // Sube la imagen y la guarda en la caché para mostrarla sin volver a descargarla.
   Future<String> subir(Uint8List bytes) async {
     final id = await _repository.subirImagen(_uid, bytes);
     _cache[id] = Future.value(bytes);
     return id;
   }
 
+  // Devuelve la imagen desde la caché o la descarga la primera vez que se pide.
   Future<Uint8List?> imagen(String id) {
     final uid = _uidActual();
     // Sin sesión no se guarda nada en caché.
@@ -50,5 +53,6 @@ class MediaService {
     } catch (_) {}
   }
 
+  // Vacía la caché al cerrar sesión para no mostrar imágenes de otra cuenta.
   void limpiarCache() => _cache.clear();
 }

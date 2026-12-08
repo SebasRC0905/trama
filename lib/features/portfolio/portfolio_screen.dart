@@ -19,6 +19,7 @@ import '../../services/portfolio_service.dart';
 class PortfolioScreen extends StatelessWidget {
   const PortfolioScreen({super.key});
 
+  // Botón Compartir: abre el menú del sistema (WhatsApp, correo...) con share_plus.
   Future<void> _compartir(
     BuildContext context,
     String texto,
@@ -37,11 +38,14 @@ class PortfolioScreen extends StatelessWidget {
     }
   }
 
+  // Botón Copiar texto: pone el resumen en el portapapeles.
   Future<void> _copiar(BuildContext context, String texto) async {
     await Clipboard.setData(ClipboardData(text: texto));
     if (context.mounted) mostrarAviso(context, 'Portafolio copiado');
   }
 
+  // Genera el resumen con PortfolioService a partir del usuario, sus proyectos
+  // y el reporte de habilidades, y lo muestra en una tarjeta.
   @override
   Widget build(BuildContext context) {
     final usuario = context.watch<ProfileProvider>().usuario;

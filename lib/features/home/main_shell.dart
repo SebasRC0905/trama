@@ -24,6 +24,7 @@ class _MainShellState extends State<MainShell> {
   SessionProvider? _sesion;
   bool _saliendo = false;
 
+  // Empieza a vigilar la sesión en cuanto la pantalla tiene acceso a los providers.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -48,8 +49,10 @@ class _MainShellState extends State<MainShell> {
     super.dispose();
   }
 
+  // Cambia de pestaña al tocar la barra inferior.
   void _irA(int indice) => setState(() => _indice = indice);
 
+  // Las 4 pestañas de la app: Inicio, Proyectos, Habilidades y Perfil.
   @override
   Widget build(BuildContext context) {
     final pestanas = [

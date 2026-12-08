@@ -10,6 +10,8 @@ import '../../models/career_profile_model.dart';
 import '../../providers/profile_provider.dart';
 import '../home/main_shell.dart';
 
+// Pantalla para elegir el objetivo profesional entre los 5 perfiles.
+// Se muestra al crear la cuenta y también desde Perfil para cambiarlo.
 class ProfileSelectionScreen extends StatefulWidget {
   /// true después de crear la cuenta; false cuando el usuario cambia su
   /// objetivo desde su perfil.
@@ -26,12 +28,14 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
   String? _seleccionadoId;
   bool _guardando = false;
 
+  // Si ya tenía objetivo, aparece marcado desde el inicio.
   @override
   void initState() {
     super.initState();
     _seleccionadoId = context.read<ProfileProvider>().objetivo?.id;
   }
 
+  // Buscador: filtra los perfiles por nombre, puesto o resumen.
   List<CareerProfile> _filtrar(List<CareerProfile> perfiles) {
     final texto = _busqueda.trim().toLowerCase();
     if (texto.isEmpty) return perfiles;
@@ -42,6 +46,7 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
     }).toList();
   }
 
+  // Guarda el objetivo elegido en Firestore.
   Future<void> _continuar() async {
     final provider = context.read<ProfileProvider>();
     final perfil = provider.perfilPorId(_seleccionadoId!);
@@ -57,6 +62,8 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
       return;
     }
     if (!mounted) return;
+    // Si es la primera vez, entra a la app y borra el historial de pantallas
+    // (no se puede regresar al registro). Si no, solo vuelve a Perfil.
     if (widget.primeraVez) {
       Navigator.pushAndRemoveUntil(
         context,
@@ -69,6 +76,8 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
     }
   }
 
+  // Título, buscador, lista de perfiles y botón Continuar.
+  // El botón está desactivado hasta que se elige un perfil.
   @override
   Widget build(BuildContext context) {
     final perfiles = _filtrar(context.watch<ProfileProvider>().perfiles);
@@ -145,6 +154,7 @@ class _ProfileSelectionScreenState extends State<ProfileSelectionScreen> {
   }
 }
 
+// Tarjeta de un perfil en la lista; se resalta cuando está seleccionada.
 class _OpcionPerfil extends StatelessWidget {
   final CareerProfile perfil;
   final bool seleccionado;

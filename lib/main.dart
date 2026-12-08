@@ -1,3 +1,5 @@
+// Punto de entrada de la app. Aquí se arranca Firebase, se crean los
+// repositorios reales y se registran los providers que usan todas las pantallas.
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -23,10 +25,15 @@ import 'repositories/project_repository.dart';
 import 'services/media_service.dart';
 import 'services/skill_analyzer.dart';
 
+// main(): primero se asegura que Flutter esté listo, luego se conecta a Firebase
+// con la configuración generada por FlutterFire (firebase_options.dart).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  // Arranca la app con las implementaciones reales: Firebase Auth para la sesión,
+  // Firestore para proyectos, perfil e imágenes, y JSON locales para el catálogo.
+  // En las pruebas se pasan repositorios en memoria en su lugar.
   runApp(
     TramaApp(
       auth: FirebaseAuthRepository(),
@@ -38,6 +45,8 @@ Future<void> main() async {
   );
 }
 
+// Widget raíz. Recibe los repositorios por constructor (inyección de
+// dependencias) para poder cambiarlos en las pruebas sin tocar el código.
 class TramaApp extends StatelessWidget {
   final AuthRepository auth;
   final ProjectRepository proyectos;
@@ -58,12 +67,16 @@ class TramaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // MultiProvider registra el estado compartido de la app. Cualquier pantalla
+    // puede leerlo con context.watch<...>() o context.read<...>().
     return MultiProvider(
       providers: [
+        // Servicio de imágenes: comprime y sube fotos usando el uid de la sesión actual.
         Provider(
           create: (_) =>
               MediaService(media, uidActual: () => auth.usuarioActual?.uid),
         ),
+        // Estado de la sesión (quién está conectado, registro, login, logout).
         ChangeNotifierProvider(create: (_) => SessionProvider(auth)),
         // Proyectos y perfil siguen a la sesión: al iniciar sesión cargan los
         // datos del usuario y al cerrarla se vacían.
@@ -90,6 +103,7 @@ class TramaApp extends StatelessWidget {
               ),
         ),
       ],
+      // MaterialApp: tema visual, idioma español de México y la primera pantalla (Splash).
       child: MaterialApp(
         title: 'Trama',
         debugShowCheckedModeBanner: false,

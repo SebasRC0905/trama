@@ -4,12 +4,14 @@ import '../models/user_model.dart';
 import 'firestore_errors.dart';
 import 'profile_repository.dart';
 
+// Guarda y lee los datos del estudiante en el documento usuarios/{uid}.
 class FirestoreProfileRepository implements ProfileRepository {
   FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   DocumentReference<Map<String, dynamic>> _documento(String uid) =>
       _db.collection('usuarios').doc(uid);
 
+  // Lee el documento del usuario. Devuelve null si todavía no existe.
   @override
   Future<AppUser?> obtenerUsuario(String uid) {
     return leerDeFirestore(() async {
@@ -19,6 +21,8 @@ class FirestoreProfileRepository implements ProfileRepository {
     });
   }
 
+  // Guarda el usuario. merge: true actualiza solo los campos enviados
+  // sin borrar los demás.
   @override
   Future<void> guardarUsuario(AppUser usuario) {
     return escribirEnFirestore(

@@ -11,6 +11,7 @@ class SampleProjectsService {
 
   SampleProjectsService({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
+  // Lee assets/data/projects.json y convierte cada entrada en un Project.
   Future<List<Project>> obtenerEjemplos() async {
     final texto = await _bundle.loadString('assets/data/projects.json');
     final datos = json.decode(texto) as List;

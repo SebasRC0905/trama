@@ -7,6 +7,8 @@ import '../../providers/session_provider.dart';
 import '../auth/session_navigation.dart';
 import 'onboarding_screen.dart';
 
+// Primera pantalla de la app: muestra el logo mientras carga los catálogos
+// y revisa si ya había una sesión iniciada.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -25,6 +27,8 @@ class _SplashScreenState extends State<SplashScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _cargarDatos());
   }
 
+  // Hace varias cosas al mismo tiempo con Future.wait: carga los catálogos,
+  // espera el estado de la sesión, deja ver el logo un momento y precarga imágenes.
   Future<void> _cargarDatos() async {
     setState(() => _error = null);
     final sesion = context.read<SessionProvider>();
@@ -40,11 +44,13 @@ class _SplashScreenState extends State<SplashScreen> {
         precacheImage(AssetImage('assets/images/onboarding_$i.png'), context),
     ]);
     if (!mounted) return;
+    // Si los catálogos no cargaron, muestra el error con un botón para reintentar.
     if (perfil.errorCatalogo != null) {
       setState(() => _error = perfil.errorCatalogo);
       return;
     }
     final usuario = sesion.usuario;
+    // Sin sesión: se muestra el botón Comenzar que lleva al onboarding.
     if (usuario == null) {
       setState(() => _listo = true);
       return;
@@ -54,6 +60,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (mounted && perfil.error != null) setState(() => _error = perfil.error);
   }
 
+  // Botón Comenzar: reemplaza el splash por el onboarding (no se puede volver).
   void _comenzar() {
     Navigator.pushReplacement(
       context,
@@ -61,6 +68,8 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
+  // Fondo oscuro con el logo, el lema y, según el estado, los puntos de carga,
+  // el botón Comenzar o el mensaje de error.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,6 +171,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
+// Círculo difuminado decorativo del fondo.
 class _Mancha extends StatelessWidget {
   final double size;
   const _Mancha({required this.size});
@@ -184,6 +194,7 @@ class _Mancha extends StatelessWidget {
   }
 }
 
+// Tres puntos animados que indican que la app está cargando.
 class _PuntosCarga extends StatefulWidget {
   const _PuntosCarga();
 
@@ -232,6 +243,7 @@ class _PuntosCargaState extends State<_PuntosCarga>
   }
 }
 
+// Mensaje de error del splash con botón para reintentar.
 class _ErrorCarga extends StatelessWidget {
   final String mensaje;
   final VoidCallback onReintentar;

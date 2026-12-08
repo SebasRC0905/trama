@@ -1,3 +1,5 @@
+// Sugerencia para mejorar: una guía con pasos para desarrollar una
+// habilidad faltante o para agregar evidencia a un proyecto.
 class Suggestion {
   final String titulo;
   final String descripcion;
@@ -17,8 +19,10 @@ class Suggestion {
     this.proyectoId,
   });
 
+  // Si apunta a un proyecto, la sugerencia es sobre evidencias y no sobre habilidades.
   bool get esDeEvidencia => proyectoId != null;
 
+  // Lee una guía desde assets/data/suggestions.json.
   factory Suggestion.fromMap(Map<String, dynamic> data) {
     return Suggestion(
       habilidadId: data['habilidad'] as String?,

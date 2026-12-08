@@ -8,6 +8,7 @@ import 'firebase_auth_repository.dart';
 /// Autenticación en memoria para pruebas: mismas reglas y mensajes que
 /// Firebase, sin red.
 class MemoryAuthRepository implements AuthRepository {
+  // Cuentas guardadas en un mapa: correo -> contraseña y usuario.
   final _cuentas = <String, ({String contrasena, SessionUser usuario})>{};
   final _cambios = StreamController<SessionUser?>.broadcast();
   SessionUser? _actual;
@@ -17,6 +18,7 @@ class MemoryAuthRepository implements AuthRepository {
   @override
   SessionUser? get usuarioActual => _actual;
 
+  // Emite el usuario actual y después cada cambio de sesión.
   @override
   Stream<SessionUser?> cambiosDeSesion() async* {
     yield _actual;
@@ -28,6 +30,7 @@ class MemoryAuthRepository implements AuthRepository {
     _cambios.add(usuario);
   }
 
+  // Registro simulado con las mismas validaciones que Firebase.
   @override
   Future<SessionUser> registrar({
     required String nombre,
@@ -53,6 +56,7 @@ class MemoryAuthRepository implements AuthRepository {
     return usuario;
   }
 
+  // Inicio de sesión simulado: compara correo y contraseña.
   @override
   Future<SessionUser> iniciarSesion({
     required String correo,

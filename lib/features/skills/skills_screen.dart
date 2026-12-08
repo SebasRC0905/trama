@@ -12,6 +12,8 @@ import '../projects/project_form_screen.dart';
 import '../projects/project_details_screen.dart';
 import 'comparison_screen.dart';
 
+// Pestaña Mis habilidades: gráfica por estado, acceso a la comparación,
+// filtros por estado y la lista de habilidades.
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({super.key});
 
@@ -94,6 +96,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     );
   }
 
+  // Chip de filtro; estado null significa "Todas".
   Widget _chip(String texto, SkillStatus? estado) {
     final activo = _filtro == estado;
     return Padding(
@@ -115,6 +118,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
     );
   }
 
+  // Al tocar una habilidad se abre su detalle en una hoja inferior.
   void _mostrarDetalle(EvaluatedSkill evaluada) {
     showModalBottomSheet<void>(
       context: context,
@@ -124,6 +128,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
   }
 }
 
+// Tarjeta con la gráfica de dona y la leyenda de cuántas hay en cada estado.
 class _Resumen extends StatelessWidget {
   final SkillsReport reporte;
   const _Resumen({required this.reporte});
@@ -212,6 +217,7 @@ class _Resumen extends StatelessWidget {
   }
 }
 
+// Botón que lleva a la comparación con el perfil objetivo.
 class _AccesoComparacion extends StatelessWidget {
   final ProfileComparison comparacion;
   const _AccesoComparacion({required this.comparacion});
@@ -266,6 +272,7 @@ class _AccesoComparacion extends StatelessWidget {
   }
 }
 
+// Hoja inferior con el estado, el nivel y los proyectos que respaldan la habilidad.
 class _DetalleHabilidad extends StatelessWidget {
   final EvaluatedSkill evaluada;
   const _DetalleHabilidad({required this.evaluada});

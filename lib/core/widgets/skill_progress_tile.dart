@@ -11,6 +11,8 @@ class SkillProgressTile extends StatelessWidget {
 
   const SkillProgressTile({super.key, required this.evaluada, this.onTap});
 
+  // Fila con el nombre de la habilidad, cuántos proyectos la respaldan,
+  // la barra de avance y el nivel con su color.
   @override
   Widget build(BuildContext context) {
     final color = colorDeEstado(evaluada.estado);

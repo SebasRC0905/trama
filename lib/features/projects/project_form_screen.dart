@@ -16,6 +16,8 @@ import '../../providers/projects_provider.dart';
 import '../../services/skill_analyzer.dart';
 
 /// Formulario para crear un proyecto o editar uno existente.
+// Formulario para CREAR (proyecto == null) o EDITAR (proyecto != null).
+// habilidadSugerida llega desde una guía para dejar esa habilidad marcada.
 class ProjectFormScreen extends StatefulWidget {
   /// Proyecto a editar; null para crear uno nuevo.
   final Project? proyecto;
@@ -31,6 +33,7 @@ class ProjectFormScreen extends StatefulWidget {
 
 class _ProjectFormScreenState extends State<ProjectFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  // Controladores de los campos. Al editar se llenan con los datos actuales.
   late final _nombre = TextEditingController(text: widget.proyecto?.nombre);
   late final _descripcion = TextEditingController(
     text: widget.proyecto?.descripcion,
@@ -41,6 +44,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   late final _enlace = TextEditingController(text: widget.proyecto?.enlace);
   TextEditingController? _buscadorTecnologia;
 
+  // Copias editables de tecnologías y habilidades del proyecto.
   late final List<String> _tecnologias = [...?widget.proyecto?.tecnologias];
   late final Set<String> _habilidades = {...?widget.proyecto?.habilidades};
   late ProjectType _tipo = widget.proyecto?.tipo ?? ProjectType.universidad;
@@ -50,12 +54,14 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   late String? _imagenActualId = widget.proyecto?.imagenId;
   Uint8List? _imagenNueva;
 
+  // Banderas para mostrar errores y el estado de guardado.
   bool _intentoGuardar = false;
   bool _hayErrores = false;
   bool _guardando = false;
 
   bool get _esEdicion => widget.proyecto != null;
 
+  // Si se abrió desde una sugerencia, agrega esa habilidad o tecnología.
   @override
   void initState() {
     super.initState();
@@ -79,6 +85,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     super.dispose();
   }
 
+  // Agrega una tecnología si no está repetida (sin importar mayúsculas).
   void _agregarTecnologia(String valor) {
     final texto = valor.trim();
     if (texto.isEmpty) return;
@@ -91,6 +98,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     _buscadorTecnologia?.clear();
   }
 
+  // Abre la cámara o la galería para elegir la portada.
   Future<void> _elegirPortada() async {
     try {
       final bytes = await elegirImagen(context);
@@ -100,11 +108,13 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     }
   }
 
+  // Quita la portada elegida y vuelve a la de assets.
   void _quitarPortada() => setState(() {
     _imagenNueva = null;
     _imagenActualId = null;
   });
 
+  // Calendario: solo permite fechas desde 2010 hasta hoy (no futuras).
   Future<void> _elegirFecha() async {
     final elegida = await showDatePicker(
       context: context,
@@ -160,6 +170,8 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     ];
   }
 
+  // Botón Guardar: valida el formulario y exige al menos una tecnología.
+  // Si todo está bien, crea o actualiza el proyecto con ProjectsProvider.
   Future<void> _guardar() async {
     FocusScope.of(context).unfocus();
     setState(() => _intentoGuardar = true);
@@ -174,6 +186,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
     final provider = context.read<ProjectsProvider>();
     final proyecto = _borrador();
     try {
+      // En edición se indica si cambió o se quitó la portada.
       if (_esEdicion) {
         await provider.actualizar(
           proyecto,
@@ -190,6 +203,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
             ? 'Cambios guardados'
             : '"${proyecto.nombre}" se guardó en tus proyectos',
       );
+      // Regresa a la pantalla anterior avisando que se guardó.
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -201,6 +215,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   @override
   Widget build(BuildContext context) {
     final perfil = context.watch<ProfileProvider>();
+    // Vista previa en vivo: qué habilidades respaldaría el proyecto con lo capturado.
     final respaldadas = const SkillAnalyzer()
         .habilidadesDe(_borrador(), perfil.habilidades)
         .map((h) => h.nombre)
@@ -208,6 +223,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
     return PopScope(
       // No se puede salir mientras se guarda.
+      // PopScope impide salir con la flecha mientras se guarda.
       canPop: !_guardando,
       child: Scaffold(
         appBar: AppBar(
@@ -240,6 +256,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                       onElegir: _guardando ? null : _elegirPortada,
                       onQuitar: _guardando ? null : _quitarPortada,
                     ),
+                    // Nombre: obligatorio, de 3 a 60 caracteres.
                     const _Etiqueta('Nombre del proyecto'),
                     TextFormField(
                       controller: _nombre,
@@ -253,6 +270,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                           ? 'Escribe un nombre de al menos 3 caracteres'
                           : null,
                     ),
+                    // Descripción: obligatoria, de 10 a 300 caracteres.
                     const _Etiqueta('Descripción'),
                     TextFormField(
                       controller: _descripcion,
@@ -267,6 +285,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                           ? 'Describe el proyecto con al menos 10 caracteres'
                           : null,
                     ),
+                    // Aportación personal: opcional, hasta 200 caracteres.
                     const _Etiqueta('Tu aportación (opcional)'),
                     TextFormField(
                       controller: _aportacion,
@@ -283,6 +302,8 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                       texto: Project.formatearFecha(_fecha),
                       onTap: _guardando ? null : _elegirFecha,
                     ),
+                    // Autocomplete sugiere tecnologías del catálogo mientras se escribe;
+                    // también se pueden agregar tecnologías nuevas con el botón +.
                     const _Etiqueta('Tecnologías utilizadas'),
                     Autocomplete<String>(
                       optionsBuilder: (valor) {
@@ -336,6 +357,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                         ],
                       ),
                     ],
+                    // Chips para marcar las competencias que demuestra el proyecto.
                     const _Etiqueta('Habilidades que demuestra'),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -366,6 +388,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                       const SizedBox(height: AppSpacing.md),
                       _VistaPrevia(habilidades: respaldadas),
                     ],
+                    // Lista desplegable: universitario o personal.
                     const _Etiqueta('Tipo de proyecto'),
                     DropdownButtonFormField<ProjectType>(
                       isExpanded: true,
@@ -376,6 +399,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                       ],
                       onChanged: (v) => setState(() => _tipo = v ?? _tipo),
                     ),
+                    // Enlace: si se escribe, debe empezar con http:// o https://.
                     const _Etiqueta('Enlace (opcional)'),
                     TextFormField(
                       controller: _enlace,
@@ -421,6 +445,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
                           ],
                         ),
                       ),
+                    // Botón final: Guardar proyecto o Guardar cambios.
                     PrimaryButton(
                       texto: _esEdicion
                           ? 'Guardar cambios'
@@ -440,6 +465,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
   }
 }
 
+// Título pequeño encima de cada campo.
 class _Etiqueta extends StatelessWidget {
   final String texto;
   const _Etiqueta(this.texto);
@@ -463,6 +489,7 @@ class _Etiqueta extends StatelessWidget {
   }
 }
 
+// Vista de la portada con botones para agregar, cambiar o quitar la imagen.
 class _SelectorPortada extends StatelessWidget {
   final Uint8List? imagenNueva;
   final String? imagenActualId;
@@ -547,6 +574,7 @@ class _BotonImagen extends StatelessWidget {
   }
 }
 
+// Campo tocable que muestra el mes y año y abre el calendario.
 class _CampoFecha extends StatelessWidget {
   final String texto;
   final VoidCallback? onTap;
@@ -572,6 +600,7 @@ class _CampoFecha extends StatelessWidget {
   }
 }
 
+// Recuadro verde con las habilidades que respaldará el proyecto.
 class _VistaPrevia extends StatelessWidget {
   final List<String> habilidades;
   const _VistaPrevia({required this.habilidades});

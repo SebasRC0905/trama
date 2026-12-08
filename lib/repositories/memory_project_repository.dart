@@ -10,17 +10,20 @@ class MemoryProjectRepository implements ProjectRepository {
   final _cambios = StreamController<String>.broadcast();
   var _siguienteId = 1;
 
+  // Lista de proyectos del usuario ordenada por fecha, como en Firestore.
   List<Project> _lista(String uid) {
     final lista = [...?_datos[uid]?.values];
     return lista..sort((a, b) => b.fecha.compareTo(a.fecha));
   }
 
+  // Emite la lista actual y luego una nueva cada vez que cambia algo.
   @override
   Stream<List<Project>> observarProyectos(String uid) async* {
     yield _lista(uid);
     yield* _cambios.stream.where((u) => u == uid).map((_) => _lista(uid));
   }
 
+  // Crear, actualizar y eliminar: cambian el mapa y avisan del cambio.
   @override
   Future<String> agregarProyecto(String uid, Project proyecto) async {
     final id = 'p${_siguienteId++}';

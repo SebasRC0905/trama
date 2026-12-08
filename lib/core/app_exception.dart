@@ -11,6 +11,8 @@ class AppException implements Exception {
   String toString() => mensaje;
 }
 
+// Saca el texto de cualquier error: si es un AppException usa su mensaje,
+// si no, muestra un mensaje genérico.
 String mensajeDeError(Object error) => error is AppException
     ? error.mensaje
     : 'Ocurrió un error inesperado. Inténtalo de nuevo.';

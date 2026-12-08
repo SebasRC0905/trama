@@ -16,6 +16,8 @@ import '../projects/project_details_screen.dart';
 import '../skills/comparison_screen.dart';
 import '../skills/suggestions_screen.dart';
 
+// Pantalla de Inicio: saludo, porcentaje de preparación, contadores,
+// siguiente sugerencia y proyectos destacados o recientes.
 class HomeScreen extends StatelessWidget {
   final ValueChanged<int> onIrA;
 
@@ -23,13 +25,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // watch hace que la pantalla se redibuje sola cuando cambian los proyectos,
+    // el perfil o el reporte de habilidades.
     final perfil = context.watch<ProfileProvider>();
     final proyectos = context.watch<ProjectsProvider>();
     final reporte = context.watch<SkillsReport>();
     final usuario = perfil.usuario;
+    // Si hay destacados se muestran esos; si no, los 2 proyectos más recientes.
     final destacados = proyectos.destacados.isNotEmpty
         ? proyectos.destacados
         : proyectos.proyectos.take(2).toList();
+    // Suma las evidencias de todos los proyectos para el contador.
     final evidencias = proyectos.proyectos.fold(
       0,
       (total, p) => total + p.evidencias.length,
@@ -47,6 +53,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
+                // Encabezado: foto, saludo con el primer nombre y botón para compartir el portafolio.
                 UserAvatar(usuario: usuario),
                 const SizedBox(width: AppSpacing.md - 4),
                 Expanded(
@@ -69,6 +76,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
+            // Tarjeta morada con el porcentaje de preparación para el objetivo.
             _TarjetaPreparacion(comparacion: reporte.comparacion),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -101,6 +109,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            // Primera sugerencia de la lista como "Tu siguiente paso".
             if (reporte.sugerencias.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               SectionTitle(
@@ -123,6 +132,7 @@ class HomeScreen extends StatelessWidget {
               onAccion: () => onIrA(1),
             ),
             const SizedBox(height: AppSpacing.sm),
+            // Tarjetas de proyectos; al tocarlas se abre el detalle.
             for (final proyecto in destacados)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md - 4),
@@ -137,6 +147,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            // Si no hay proyectos, invita a registrar el primero.
             if (destacados.isEmpty)
               _TarjetaAccion(
                 icono: Icons.add_circle_outline_rounded,
@@ -161,6 +172,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // Navegación a Mi portafolio y a Sugerencias.
   void _abrirPortafolio(BuildContext context) {
     Navigator.push(
       context,
@@ -176,6 +188,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+// Tarjeta con el anillo de porcentaje, el puesto objetivo y el botón
+// "Ver comparación". Si no hay objetivo, invita a elegir uno.
 class _TarjetaPreparacion extends StatelessWidget {
   final ProfileComparison? comparacion;
   const _TarjetaPreparacion({required this.comparacion});
@@ -288,6 +302,7 @@ class _TarjetaPreparacion extends StatelessWidget {
   }
 }
 
+// Botón blanco pequeño que se usa dentro de la tarjeta morada.
 class _BotonBlanco extends StatelessWidget {
   final String texto;
   final VoidCallback onPressed;
@@ -318,6 +333,7 @@ class _BotonBlanco extends StatelessWidget {
   }
 }
 
+// Contador tocable (Proyectos, Demostradas, Evidencias) que lleva a su pestaña.
 class _Dato extends StatelessWidget {
   final IconData icono;
   final String valor;
@@ -375,6 +391,7 @@ class _Dato extends StatelessWidget {
   }
 }
 
+// Tarjeta compacta con la primera sugerencia.
 class _SugerenciaRapida extends StatelessWidget {
   final Suggestion sugerencia;
   final VoidCallback onTap;
@@ -442,6 +459,7 @@ class _SugerenciaRapida extends StatelessWidget {
   }
 }
 
+// Tarjeta con icono, título y texto que ejecuta una acción al tocarla.
 class _TarjetaAccion extends StatelessWidget {
   final IconData icono;
   final String titulo;

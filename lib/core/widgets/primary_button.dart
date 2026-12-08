@@ -15,6 +15,8 @@ class PrimaryButton extends StatelessWidget {
     this.cargando = false,
   });
 
+  // Si cargando es true muestra un indicador giratorio y desactiva el botón
+  // para evitar que el usuario lo pulse dos veces.
   @override
   Widget build(BuildContext context) {
     final contenido = cargando

@@ -26,6 +26,7 @@ void mostrarAviso(BuildContext context, String mensaje, {bool error = false}) {
     );
 }
 
+// Atajo para mostrar un error en rojo con su mensaje en español.
 void mostrarError(BuildContext context, Object error) =>
     mostrarAviso(context, mensajeDeError(error), error: true);
 
@@ -37,6 +38,7 @@ Future<bool> confirmar(
   required String accion,
   bool destructiva = false,
 }) async {
+  // showDialog espera a que el usuario pulse Cancelar (false) o la acción (true).
   final respuesta = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(

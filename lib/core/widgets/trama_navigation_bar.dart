@@ -11,6 +11,7 @@ class TramaNavigationBar extends StatelessWidget {
     required this.onChanged,
   });
 
+  // NavigationBar de Material 3 con las 4 secciones principales de la app.
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(

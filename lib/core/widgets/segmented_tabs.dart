@@ -16,6 +16,7 @@ class SegmentedTabs extends StatelessWidget {
     required this.onChanged,
   });
 
+  // Dibuja una opción por pestaña; la seleccionada se pinta de índigo.
   @override
   Widget build(BuildContext context) {
     return Container(

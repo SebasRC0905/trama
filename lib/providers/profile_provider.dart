@@ -51,6 +51,8 @@ class ProfileProvider extends ChangeNotifier {
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
+  // Carga los 3 catálogos al mismo tiempo (Future.wait) al abrir la app.
+  // Si falla, guarda un mensaje de error para mostrarlo.
   Future<void> cargarCatalogo() async {
     _errorCatalogo = null;
     try {
@@ -69,6 +71,7 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Buscadores por id dentro de los catálogos ya cargados.
   CareerProfile? perfilPorId(String? id) {
     for (final p in _perfiles) {
       if (p.id == id) return p;
@@ -96,6 +99,8 @@ class ProfileProvider extends ChangeNotifier {
   String? get error => _error;
 
   /// Lo llama el ProxyProvider cada vez que cambia la sesión.
+  // Cuando cambia la sesión se borra el usuario anterior y se cargan los datos
+  // del nuevo. Al cerrar sesión también se limpia la caché de imágenes.
   void actualizarSesion(SessionUser? sesion) {
     if (sesion?.uid == _uid) return;
     _uid = sesion?.uid;
@@ -108,6 +113,8 @@ class ProfileProvider extends ChangeNotifier {
     scheduleMicrotask(notifyListeners);
   }
 
+  // Lee el documento del usuario en Firestore. Si es su primera vez, lo crea
+  // con el nombre y el correo de la cuenta.
   Future<void> _cargarUsuario(SessionUser sesion) async {
     try {
       var usuario = await _repository.obtenerUsuario(sesion.uid);
@@ -162,12 +169,16 @@ class ProfileProvider extends ChangeNotifier {
     if (_usuario?.nombre != nombre) await actualizarUsuario(nombre: nombre);
   }
 
+  // Guarda el objetivo profesional elegido en la pantalla de perfiles.
   Future<void> seleccionarObjetivo(CareerProfile perfil) =>
       _guardar((u) => u.copyWith(objetivoId: perfil.id));
 
+  // Guarda el nombre y la carrera desde "Editar perfil".
   Future<void> actualizarUsuario({String? nombre, String? carrera}) =>
       _guardar((u) => u.copyWith(nombre: nombre, carrera: carrera));
 
+  // Sube la foto nueva, la guarda en el perfil y borra la anterior.
+  // Si falla al guardar, borra la foto recién subida.
   Future<void> actualizarFoto(Uint8List bytes) async {
     final anterior = _usuario?.fotoId;
     final nuevaId = await _media.subir(bytes);

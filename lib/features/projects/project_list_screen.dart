@@ -12,8 +12,10 @@ import '../../services/sample_projects_service.dart';
 import 'project_details_screen.dart';
 import 'project_form_screen.dart';
 
+// Las 3 formas de ordenar la lista.
 enum _Orden { recientes, antiguos, alfabetico }
 
+// Pantalla Mis proyectos: búsqueda, filtros, orden y botón para agregar.
 class ProjectListScreen extends StatefulWidget {
   const ProjectListScreen({super.key});
 
@@ -22,6 +24,7 @@ class ProjectListScreen extends StatefulWidget {
 }
 
 class _ProjectListScreenState extends State<ProjectListScreen> {
+  // Chips de filtro y estado de la pantalla (filtro, búsqueda, orden).
   static const _filtros = ['Todos', 'Universidad', 'Personales', 'Destacados'];
 
   String _filtro = 'Todos';
@@ -29,6 +32,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   _Orden _orden = _Orden.recientes;
   bool _cargandoEjemplos = false;
 
+  // Aplica el filtro elegido y la búsqueda, y después ordena el resultado.
   List<Project> _aplicarFiltros(List<Project> proyectos) {
     final texto = _busqueda.trim().toLowerCase();
     final resultado = proyectos.where((p) {
@@ -46,6 +50,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           p.tecnologias.any((t) => t.toLowerCase().contains(texto));
       return coincideFiltro && coincideBusqueda;
     }).toList();
+    // Ordena según la opción del menú.
     switch (_orden) {
       case _Orden.recientes:
         resultado.sort((a, b) => b.fecha.compareTo(a.fecha));
@@ -59,6 +64,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     return resultado;
   }
 
+  // Abre el detalle del proyecto tocado.
   void _abrirDetalle(Project proyecto) {
     Navigator.push(
       context,
@@ -77,6 +83,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
       appBar: AppBar(
         title: const Text('Mis proyectos'),
         actions: [
+          // Menú para ordenar: más recientes, más antiguos o por nombre.
           PopupMenuButton<_Orden>(
             tooltip: 'Ordenar',
             icon: const Icon(Icons.sort_rounded),
@@ -109,6 +116,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
               AppSpacing.md,
               AppSpacing.sm,
             ),
+            // Buscador por nombre, descripción o tecnología.
             child: SearchField(
               hint: 'Buscar proyectos o tecnologías...',
               onChanged: (v) => setState(() => _busqueda = v),
@@ -119,6 +127,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
               children: [
+                // Fila de chips de filtro con scroll horizontal.
                 for (final filtro in _filtros)
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
@@ -166,6 +175,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           Expanded(child: _contenido(provider, proyectos)),
         ],
       ),
+      // Botón + para crear un proyecto nuevo (abre el formulario vacío).
       floatingActionButton: FloatingActionButton(
         tooltip: 'Agregar proyecto',
         onPressed: () => Navigator.push(
@@ -177,6 +187,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     );
   }
 
+  // Botón "Cargar proyectos de ejemplo": copia los 6 ejemplos a la cuenta.
   Future<void> _cargarEjemplos(ProjectsProvider provider) async {
     setState(() => _cargandoEjemplos = true);
     try {
@@ -195,6 +206,8 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     }
   }
 
+  // Decide qué mostrar: cargando, error con reintento, lista vacía,
+  // búsqueda sin resultados o la lista de tarjetas.
   Widget _contenido(ProjectsProvider provider, List<Project> proyectos) {
     if (provider.cargando && provider.proyectos.isEmpty) {
       return const Center(child: CircularProgressIndicator());

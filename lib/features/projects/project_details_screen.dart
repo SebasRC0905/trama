@@ -18,13 +18,17 @@ import '../../providers/projects_provider.dart';
 import '../../services/skill_analyzer.dart';
 import 'project_form_screen.dart';
 
+// Opciones del menú de 3 puntos del detalle.
 enum _Accion { editar, eliminar }
 
+// Pantalla de detalle (CONSULTAR): portada, datos, tecnologías, habilidades
+// y evidencias de un proyecto. Desde aquí se edita, elimina y destaca.
 class ProjectDetailsScreen extends StatelessWidget {
   final Project proyecto;
 
   const ProjectDetailsScreen({super.key, required this.proyecto});
 
+  // Ejecuta una acción y, si falla, muestra el error sin cerrar la pantalla.
   Future<void> _ejecutar(
     BuildContext context,
     Future<void> Function() accion,
@@ -36,6 +40,8 @@ class ProjectDetailsScreen extends StatelessWidget {
     }
   }
 
+  // ELIMINAR con confirmación. Si el usuario acepta, se cierra el detalle y
+  // se borra el proyecto; el aviso de resultado aparece en la lista.
   Future<void> _eliminar(BuildContext context, Project actual) async {
     final acepta = await confirmar(
       context,
@@ -72,6 +78,7 @@ class ProjectDetailsScreen extends StatelessWidget {
     // reciente del provider para reflejar ediciones y evidencias nuevas.
     final provider = context.watch<ProjectsProvider>();
     final actual = provider.buscarPorId(proyecto.id);
+    // Si el proyecto ya no existe (se borró en otro dispositivo), se avisa.
     if (actual == null && provider.cargado) {
       return Scaffold(
         appBar: AppBar(),
@@ -85,6 +92,7 @@ class ProjectDetailsScreen extends StatelessWidget {
     final p = actual ?? proyecto;
     final perfil = context.watch<ProfileProvider>();
     const analizador = SkillAnalyzer();
+    // Competencias que respalda el proyecto, para la sección de habilidades.
     final competencias = analizador
         .habilidadesDe(p, perfil.habilidades)
         .where((h) => h.categoria == SkillCategory.competencia)
@@ -94,6 +102,7 @@ class ProjectDetailsScreen extends StatelessWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
+          // Encabezado que se encoge al hacer scroll, con la portada de fondo.
           SliverAppBar(
             pinned: true,
             expandedHeight: 230,
@@ -117,6 +126,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                     ? 'Quitar de destacados'
                     : 'Destacar en mi portafolio',
                 onPressed: () =>
+                    // Botón de estrella: marca o desmarca el proyecto como destacado.
                     _ejecutar(context, () => provider.alternarDestacado(p)),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -127,6 +137,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                   shape: const CircleBorder(),
                   elevation: 2,
                   shadowColor: Colors.black26,
+                  // Menú de 3 puntos con Editar (abre el formulario) y Eliminar.
                   child: PopupMenuButton<_Accion>(
                     tooltip: 'Más opciones',
                     icon: const Icon(
@@ -176,6 +187,7 @@ class ProjectDetailsScreen extends StatelessWidget {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
+              // Hero anima la portada desde la tarjeta de la lista hasta el detalle.
               background: Hero(
                 tag: 'proyecto-${p.id}',
                 child: StoredImage(
@@ -238,6 +250,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                 ),
                 if (objetivo != null) ...[
                   const SizedBox(height: AppSpacing.md),
+                  // Recuadro que dice cuántos requisitos del objetivo respalda este proyecto.
                   _Impacto(
                     cubiertos: analizador.requisitosQueRespalda(
                       p,
@@ -248,6 +261,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                     puesto: objetivo.puesto,
                   ),
                 ],
+                // Secciones de texto: descripción y aportación personal.
                 const _Titulo('Descripción'),
                 Text(p.descripcion, style: const TextStyle(height: 1.6)),
                 if (p.aportacion.isNotEmpty) ...[
@@ -280,12 +294,14 @@ class ProjectDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+                // Chips con las tecnologías usadas.
                 const _Titulo('Tecnologías'),
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [for (final t in p.tecnologias) TechChip(texto: t)],
                 ),
+                // Lista de habilidades que respalda el proyecto.
                 const _Titulo('Habilidades que demuestra'),
                 if (competencias.isEmpty)
                   const Text(
@@ -297,6 +313,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                 _Titulo(
                   'Evidencias (${p.evidencias.length})',
                   accion: TextButton.icon(
+                    // Botón Agregar: abre la hoja inferior con el formulario de evidencia.
                     onPressed: () => showModalBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
@@ -311,6 +328,7 @@ class ProjectDetailsScreen extends StatelessWidget {
                   const _SinEvidencias()
                 else
                   for (final e in p.evidencias)
+                    // Cada evidencia en una fila; la X la quita después de confirmar.
                     _FilaEvidencia(
                       evidencia: e,
                       onEliminar: () async {
@@ -338,6 +356,7 @@ class ProjectDetailsScreen extends StatelessWidget {
   }
 }
 
+// Botón redondo blanco que se ve bien encima de la portada.
 class _BotonCircular extends StatelessWidget {
   final IconData icono;
   final String tooltip;
@@ -378,6 +397,7 @@ class _BotonCircular extends StatelessWidget {
   }
 }
 
+// Título de sección con un botón opcional a la derecha.
 class _Titulo extends StatelessWidget {
   final String texto;
   final Widget? accion;
@@ -402,6 +422,7 @@ class _Titulo extends StatelessWidget {
   }
 }
 
+// Recuadro verde con el número de requisitos cubiertos.
 class _Impacto extends StatelessWidget {
   final int cubiertos;
   final int total;
@@ -442,6 +463,7 @@ class _Impacto extends StatelessWidget {
   }
 }
 
+// Fila con palomita verde y el nombre de la habilidad.
 class _FilaHabilidad extends StatelessWidget {
   final String nombre;
   const _FilaHabilidad({required this.nombre});
@@ -482,6 +504,7 @@ class _FilaHabilidad extends StatelessWidget {
   }
 }
 
+// Icono según el tipo de evidencia.
 IconData _iconoEvidencia(String tipo) => switch (tipo) {
   'repositorio' => Icons.code_rounded,
   'enlace' => Icons.link_rounded,
@@ -490,6 +513,8 @@ IconData _iconoEvidencia(String tipo) => switch (tipo) {
   _ => Icons.attach_file_rounded,
 };
 
+// Fila de una evidencia: si es imagen la abre en el visor; si es enlace
+// lo abre en el navegador con url_launcher.
 class _FilaEvidencia extends StatelessWidget {
   final Evidence evidencia;
   final VoidCallback onEliminar;
@@ -607,6 +632,7 @@ class _FilaEvidencia extends StatelessWidget {
   }
 }
 
+// Visor a pantalla completa; InteractiveViewer permite hacer zoom.
 class _VisorImagen extends StatelessWidget {
   final Evidence evidencia;
   const _VisorImagen({required this.evidencia});
@@ -655,6 +681,7 @@ class _VisorImagen extends StatelessWidget {
   }
 }
 
+// Mensaje cuando el proyecto todavía no tiene evidencias.
 class _SinEvidencias extends StatelessWidget {
   const _SinEvidencias();
 
@@ -684,6 +711,7 @@ class _SinEvidencias extends StatelessWidget {
   }
 }
 
+// Hoja inferior para agregar una evidencia.
 class _FormularioEvidencia extends StatefulWidget {
   final Project proyecto;
   const _FormularioEvidencia({required this.proyecto});
@@ -693,6 +721,7 @@ class _FormularioEvidencia extends StatefulWidget {
 }
 
 class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
+  // Los 4 tipos de evidencia con su texto para la lista desplegable.
   static const _tipos = {
     'repositorio': 'Repositorio',
     'enlace': 'Enlace',
@@ -710,6 +739,7 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
   // El error se muestra dentro de la hoja: un SnackBar quedaría detrás.
   String? _error;
 
+  // La captura pide una imagen; repositorio y enlace piden una URL.
   bool get _esCaptura => _tipo == 'captura';
   bool get _necesitaEnlace => _tipo == 'repositorio' || _tipo == 'enlace';
 
@@ -720,6 +750,7 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
     super.dispose();
   }
 
+  // Elige la imagen de la captura con la cámara o la galería.
   Future<void> _elegirImagen() async {
     try {
       final bytes = await elegirImagen(context);
@@ -734,6 +765,7 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
     }
   }
 
+  // Valida el formulario (y que haya imagen si es captura) y guarda la evidencia.
   Future<void> _guardar() async {
     final valido = _formKey.currentState!.validate();
     setState(() => _faltaImagen = _esCaptura && _imagen == null);
@@ -793,6 +825,7 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                // Lista desplegable para elegir el tipo de evidencia.
                 DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: _tipo,
@@ -889,6 +922,7 @@ class _FormularioEvidenciaState extends State<_FormularioEvidencia> {
   }
 }
 
+// Recuadro para elegir la imagen de la captura y ver cuál se eligió.
 class _SelectorCaptura extends StatelessWidget {
   final Uint8List? imagen;
   final bool error;

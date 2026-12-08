@@ -1,5 +1,7 @@
+// Tipo de proyecto: escolar o personal. Se usa en el formulario y en los filtros.
 enum ProjectType { universidad, personal }
 
+// Textos que se muestran en pantalla para cada tipo de proyecto.
 extension ProjectTypeTexto on ProjectType {
   String get etiqueta => switch (this) {
     ProjectType.universidad => 'Proyecto universitario',
@@ -13,6 +15,8 @@ extension ProjectTypeTexto on ProjectType {
   };
 }
 
+// Evidencia de un proyecto: repositorio, enlace, captura o documento.
+// Se guarda como una lista dentro del documento del proyecto en Firestore.
 class Evidence {
   final String tipo; // repositorio, enlace, captura, documento
   final String titulo;
@@ -28,6 +32,7 @@ class Evidence {
     this.archivoId,
   });
 
+  // Atajos que usa la interfaz para decidir si abre un enlace o muestra una imagen.
   bool get esEnlace => valor.startsWith('http');
   bool get tieneImagen => archivoId != null;
 
@@ -44,6 +49,8 @@ class Evidence {
   @override
   int get hashCode => Object.hash(tipo, titulo, valor, archivoId);
 
+  // Convierte el mapa que viene de Firestore en un objeto Evidence.
+  // Si falta algún campo usa un valor por defecto para no romper la app.
   factory Evidence.fromMap(Map<String, dynamic> data) {
     return Evidence(
       tipo: data['tipo'] as String? ?? 'documento',
@@ -53,6 +60,7 @@ class Evidence {
     );
   }
 
+  // Convierte la evidencia en un mapa para guardarla en Firestore.
   Map<String, dynamic> toMap() => {
     'tipo': tipo,
     'titulo': titulo,
@@ -61,6 +69,8 @@ class Evidence {
   };
 }
 
+// Modelo principal de la app: un proyecto del estudiante con sus datos,
+// tecnologías, habilidades que respalda y evidencias.
 class Project {
   final String id;
   final String nombre;
@@ -76,6 +86,7 @@ class Project {
   final List<Evidence> evidencias;
   final bool destacado;
 
+  // Constructor: los campos opcionales tienen valores por defecto vacíos.
   const Project({
     required this.id,
     required this.nombre,
@@ -92,6 +103,7 @@ class Project {
     this.destacado = false,
   });
 
+  // Nombres de los meses para mostrar la fecha como "Marzo 2024".
   static const _meses = [
     'Enero',
     'Febrero',
@@ -115,6 +127,8 @@ class Project {
 
   /// Portada por defecto para los proyectos que registra el usuario,
   /// elegida según las tecnologías que capturó.
+  // Elige una portada por defecto según las tecnologías del proyecto
+  // (móvil, web, datos, backend o genérica) cuando el usuario no sube una.
   static String portadaPara(List<String> tecnologias) {
     final t = tecnologias.map((e) => e.toLowerCase()).toSet();
     bool usa(List<String> opciones) => opciones.any(t.contains);
@@ -135,6 +149,8 @@ class Project {
   }
 
   /// Copia con cambios. [quitarImagen] borra la portada subida.
+  // copyWith crea una copia del proyecto cambiando solo los campos indicados.
+  // Se usa al editar porque los modelos son inmutables (todos sus campos son final).
   Project copyWith({
     String? id,
     String? nombre,
@@ -169,6 +185,8 @@ class Project {
   }
 
   // Formato del documento en Firestore: usuarios/{uid}/proyectos/{id}.
+  // Lee un proyecto desde el mapa de Firestore. Cada campo tiene un valor
+  // por defecto por si el documento está incompleto.
   factory Project.fromMap(String id, Map<String, dynamic> data) {
     return Project(
       id: id,
@@ -193,6 +211,8 @@ class Project {
     );
   }
 
+  // Convierte el proyecto en un mapa para guardarlo en Firestore.
+  // La fecha se guarda como texto AAAA-MM-DD.
   Map<String, dynamic> toMap() => {
     'nombre': nombre,
     'descripcion': descripcion,

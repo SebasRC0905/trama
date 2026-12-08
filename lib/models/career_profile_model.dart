@@ -18,6 +18,7 @@ class CareerProfile {
     required this.requisitos,
   });
 
+  // Lee un perfil desde assets/data/profiles.json.
   factory CareerProfile.fromMap(String id, Map<String, dynamic> data) {
     return CareerProfile(
       id: id,
