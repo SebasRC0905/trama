@@ -18,6 +18,8 @@ class ProjectCard extends StatelessWidget {
     this.maxTecnologias = 3,
   });
 
+  // Tarjeta tocable (InkWell) con la portada a la izquierda y los datos a la
+  // derecha. Muestra pocas tecnologías y un "+N" si hay más.
   @override
   Widget build(BuildContext context) {
     final visibles = proyecto.tecnologias.take(maxTecnologias).toList();

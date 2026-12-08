@@ -15,13 +15,18 @@ import '../models/suggestion_model.dart';
 ///
 /// El resultado es una guía de autoevaluación, no una certificación.
 class SkillAnalyzer {
+  // Umbrales de las reglas: con 2 proyectos una habilidad está demostrada
+  // y con 3 o más se considera nivel avanzado.
   static const int proyectosParaDemostrar = 2;
   static const int proyectosParaAvanzado = 3;
 
   const SkillAnalyzer();
 
+  // Quita espacios y pasa a minúsculas para comparar "Flutter" con "flutter".
   static String _normalizar(String texto) => texto.trim().toLowerCase();
 
+  // ¿Este proyecto respalda esta habilidad? Sí, si el usuario la marcó en el
+  // proyecto o si el proyecto usa una de las tecnologías ligadas a ella.
   bool respalda(Project proyecto, Skill habilidad) {
     if (proyecto.habilidades.contains(habilidad.id)) return true;
     final alias = {
@@ -48,6 +53,9 @@ class SkillAnalyzer {
     ).where((h) => requisitos.contains(h.id)).length;
   }
 
+  // Evalúa una habilidad: cuenta los proyectos que la respaldan y con ese
+  // número decide su estado (demostrada / en desarrollo / por desarrollar),
+  // su nivel (básico / intermedio / avanzado) y el avance de la barra.
   EvaluatedSkill evaluar(Skill habilidad, List<Project> proyectos) {
     final respaldos = proyectos.where((p) => respalda(p, habilidad)).toList();
     final n = respaldos.length;
@@ -87,6 +95,7 @@ class SkillAnalyzer {
               e.proyectos.isNotEmpty || obligatorias.contains(e.habilidad.id),
         )
         .toList();
+    // Ordena de la habilidad con más proyectos a la de menos; si empatan, por nombre.
     resultado.sort((a, b) {
       final porCantidad = b.proyectos.length.compareTo(a.proyectos.length);
       if (porCantidad != 0) return porCantidad;
@@ -95,6 +104,8 @@ class SkillAnalyzer {
     return resultado;
   }
 
+  // Compara al estudiante con su perfil objetivo: evalúa cada requisito del
+  // perfil con los proyectos del usuario. El porcentaje lo calcula ProfileComparison.
   ProfileComparison comparar(
     CareerProfile perfil,
     List<Skill> catalogo,
@@ -120,6 +131,8 @@ class SkillAnalyzer {
 
   /// Sugerencias para los requisitos que faltan (primero los que no tienen
   /// ningún proyecto) y para los proyectos que todavía no tienen evidencias.
+  // Arma la lista de sugerencias. Usa la guía del catálogo si existe para esa
+  // habilidad; si no, crea una guía genérica de 3 pasos.
   List<Suggestion> sugerir(
     ProfileComparison? comparacion,
     List<Suggestion> guias,
@@ -138,6 +151,7 @@ class SkillAnalyzer {
         resultado.add(guia ?? _guiaGenerica(requisito));
       }
     }
+    // Además, sugiere agregar evidencia a cada proyecto que no tiene ninguna.
     for (final proyecto in proyectos.where((p) => p.evidencias.isEmpty)) {
       resultado.add(
         Suggestion(
@@ -157,6 +171,7 @@ class SkillAnalyzer {
     return resultado;
   }
 
+  // Guía de respaldo para habilidades que no tienen guía en suggestions.json.
   Suggestion _guiaGenerica(EvaluatedSkill requisito) {
     final nombre = requisito.habilidad.nombre;
     final tieneUno = requisito.estado == SkillStatus.enDesarrollo;
@@ -174,6 +189,8 @@ class SkillAnalyzer {
     );
   }
 
+  // Junta todo en un solo reporte: habilidades, comparación y sugerencias.
+  // main.dart lo vuelve a calcular cada vez que cambian los proyectos o el objetivo.
   SkillsReport generarReporte({
     required List<Skill> catalogo,
     required List<Project> proyectos,

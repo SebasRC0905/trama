@@ -11,6 +11,7 @@ import '../../models/skill_analysis_model.dart';
 import '../onboarding/profile_selection_screen.dart';
 import 'suggestions_screen.dart';
 
+// Comparación con el perfil objetivo. Tiene 2 pestañas: Resumen y Habilidades.
 class ComparisonScreen extends StatefulWidget {
   const ComparisonScreen({super.key});
 
@@ -83,6 +84,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
   }
 }
 
+// Pestaña Resumen: anillo con el porcentaje y estado de cada requisito.
 class _VistaResumen extends StatelessWidget {
   final ProfileComparison comparacion;
   const _VistaResumen({required this.comparacion});
@@ -190,6 +192,8 @@ class _VistaResumen extends StatelessWidget {
   }
 }
 
+// Pestaña Habilidades: requisitos agrupados por estado con los proyectos
+// que respaldan cada uno.
 class _VistaHabilidades extends StatelessWidget {
   final ProfileComparison comparacion;
   const _VistaHabilidades({required this.comparacion});
@@ -265,6 +269,7 @@ class _VistaHabilidades extends StatelessWidget {
   }
 }
 
+// Explicación visible de la regla del porcentaje (no es una caja negra).
 class _ComoSeCalcula extends StatelessWidget {
   const _ComoSeCalcula();
 

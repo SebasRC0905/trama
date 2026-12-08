@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core_theme.dart';
 
+// Un tramo del anillo: su valor y su color.
 class RingSegment {
   final double valor;
   final Color color;
@@ -30,6 +31,7 @@ class ProgressRing extends StatelessWidget {
     this.centro,
   });
 
+  // TweenAnimationBuilder anima el anillo desde 0 hasta su valor al aparecer.
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
@@ -54,6 +56,8 @@ class ProgressRing extends StatelessWidget {
   }
 }
 
+// Dibuja el anillo a mano con Canvas: primero la pista gris y encima
+// cada segmento como un arco.
 class _RingPainter extends CustomPainter {
   final List<RingSegment> segmentos;
   final double total;
@@ -103,6 +107,7 @@ class _RingPainter extends CustomPainter {
     }
   }
 
+  // Solo vuelve a dibujar si cambió algún dato.
   @override
   bool shouldRepaint(_RingPainter old) =>
       old.avance != avance ||

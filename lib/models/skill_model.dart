@@ -1,5 +1,8 @@
+// Una habilidad puede ser una tecnología (Flutter, SQL) o una competencia
+// (trabajo en equipo, documentación).
 enum SkillCategory { tecnologia, competencia }
 
+// Habilidad del catálogo (assets/data/skills.json).
 class Skill {
   final String id;
   final String nombre;
@@ -16,6 +19,7 @@ class Skill {
     this.tecnologias = const [],
   });
 
+  // Lee la habilidad desde el JSON del catálogo.
   factory Skill.fromMap(String id, Map<String, dynamic> data) {
     return Skill(
       id: id,

@@ -13,6 +13,7 @@ class SearchField extends StatefulWidget {
   State<SearchField> createState() => _SearchFieldState();
 }
 
+// Es StatefulWidget porque guarda el texto escrito en un TextEditingController.
 class _SearchFieldState extends State<SearchField> {
   final _controller = TextEditingController();
 
@@ -22,6 +23,7 @@ class _SearchFieldState extends State<SearchField> {
     super.dispose();
   }
 
+  // Botón X: borra el texto y avisa a la pantalla que la búsqueda está vacía.
   void _limpiar() {
     _controller.clear();
     widget.onChanged('');

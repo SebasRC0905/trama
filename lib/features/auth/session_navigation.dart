@@ -15,13 +15,17 @@ Future<void> entrarALaApp(BuildContext context) async {
   // hasta el siguiente frame). Si la carga anterior falló, se reintenta.
   final sesion = context.read<SessionProvider>().usuario;
   final perfil = context.read<ProfileProvider>();
+  // Espera a que se carguen los datos del usuario desde Firestore.
   if (sesion == null) return;
   await perfil.prepararSesion(sesion);
   if (!context.mounted) return;
+  // Si los datos no cargaron (por ejemplo, sin internet), avisa y no avanza.
   if (perfil.error != null) {
     mostrarAviso(context, perfil.error!, error: true);
     return;
   }
+  // Abre la siguiente pantalla y borra el historial: sin objetivo va a elegirlo,
+  // con objetivo va directo a la app (MainShell).
   Navigator.pushAndRemoveUntil(
     context,
     MaterialPageRoute(
@@ -36,6 +40,7 @@ Future<void> entrarALaApp(BuildContext context) async {
 /// Al cerrar sesión se regresa a la pantalla de acceso.
 void irAlAcceso(BuildContext context) {
   ScaffoldMessenger.of(context).clearSnackBars();
+  // Regresa al inicio de sesión y borra el historial para no volver atrás.
   Navigator.pushAndRemoveUntil(
     context,
     MaterialPageRoute(builder: (context) => const AuthScreen()),

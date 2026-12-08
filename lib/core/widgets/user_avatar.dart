@@ -11,6 +11,7 @@ class UserAvatar extends StatelessWidget {
 
   const UserAvatar({super.key, required this.usuario, this.radio = 24});
 
+  // Círculo con la foto subida (StoredImage) o el avatar por defecto.
   @override
   Widget build(BuildContext context) {
     return Container(

@@ -8,6 +8,7 @@ class MemoryMediaRepository implements MediaRepository {
   final archivos = <String, Uint8List>{};
   var _siguienteId = 1;
 
+  // Guarda la imagen en un mapa con el mismo límite de tamaño que Firestore.
   @override
   Future<String> subirImagen(
     String uid,

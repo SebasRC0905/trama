@@ -14,6 +14,10 @@ import 'package:flutter/foundation.dart'
 ///   options: DefaultFirebaseOptions.currentPlatform,
 /// );
 /// ```
+// (Comentario del equipo) Este archivo lo generó la herramienta FlutterFire.
+// Contiene las claves para conectar la app al proyecto de Firebase trama-upmh-9b.
+// currentPlatform elige la configuración según donde corre la app: web,
+// Android o iOS. Windows, macOS y Linux no están configurados.
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {

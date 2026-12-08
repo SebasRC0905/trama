@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+// Colores de la app en un solo lugar. Si se cambia uno aquí, cambia en todas
+// las pantallas (por eso no se escriben colores sueltos en los widgets).
 class AppColors {
   static const Color primario = Color(0xFF4F46E5); // Índigo de la marca
   static const Color primarioClaro = Color(0xFFEEF0FF); // Fondos de chips
@@ -17,6 +19,7 @@ class AppColors {
   static const Color peligro = Color(0xFFEF4444);
 }
 
+// Medidas de espaciado estándar (márgenes y separaciones).
 class AppSpacing {
   static const double xs = 4.0;
   static const double sm = 8.0;
@@ -25,6 +28,7 @@ class AppSpacing {
   static const double xl = 32.0;
 }
 
+// Radios de las esquinas redondeadas.
 class AppRadius {
   static const double sm = 8.0;
   static const double md = 12.0;
@@ -32,6 +36,8 @@ class AppRadius {
   static const double xl = 24.0;
 }
 
+// Tema global de Material 3: define una sola vez cómo se ven los botones,
+// campos de texto, barra inferior, avisos y diálogos de toda la app.
 ThemeData buildTramaTheme() {
   final borde = OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppRadius.md),
@@ -45,6 +51,7 @@ ThemeData buildTramaTheme() {
       primary: AppColors.primario,
       surface: AppColors.superficie,
     ),
+    // Barra superior sin sombra y con el fondo de la app.
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.fondo,
       foregroundColor: AppColors.textoPrincipal,
@@ -57,6 +64,7 @@ ThemeData buildTramaTheme() {
         color: AppColors.textoPrincipal,
       ),
     ),
+    // Tamaños y pesos de letra para títulos y textos.
     textTheme: const TextTheme(
       headlineMedium: TextStyle(
         fontSize: 26,
@@ -77,6 +85,7 @@ ThemeData buildTramaTheme() {
       bodyMedium: TextStyle(fontSize: 14, color: AppColors.textoSecundario),
       bodySmall: TextStyle(fontSize: 12, color: AppColors.textoSecundario),
     ),
+    // Botones principales: color índigo y esquinas redondeadas.
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primario,
@@ -102,6 +111,7 @@ ThemeData buildTramaTheme() {
         ),
       ),
     ),
+    // Campos de texto: fondo blanco, borde suave y borde rojo cuando hay error.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.superficie,
@@ -119,6 +129,7 @@ ThemeData buildTramaTheme() {
         borderSide: const BorderSide(color: AppColors.peligro),
       ),
     ),
+    // Barra de navegación inferior (Inicio, Proyectos, Habilidades, Perfil).
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.superficie,
       surfaceTintColor: Colors.transparent,
@@ -148,6 +159,7 @@ ThemeData buildTramaTheme() {
       foregroundColor: Colors.white,
       shape: CircleBorder(),
     ),
+    // Avisos flotantes de la parte inferior.
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.textoPrincipal,

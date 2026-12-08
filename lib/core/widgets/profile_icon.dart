@@ -15,6 +15,7 @@ class ProfileIcon extends StatelessWidget {
     this.size = 44,
   });
 
+  // Convierte el nombre del icono del JSON en un icono de Material.
   static IconData iconoPara(String clave) => switch (clave) {
     'frontend' => Icons.web_rounded,
     'backend' => Icons.dns_rounded,
@@ -24,6 +25,7 @@ class ProfileIcon extends StatelessWidget {
     _ => Icons.work_outline_rounded,
   };
 
+  // AnimatedContainer anima el cambio de color al seleccionar el perfil.
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(

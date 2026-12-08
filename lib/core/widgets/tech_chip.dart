@@ -13,6 +13,7 @@ class TechChip extends StatelessWidget {
     this.compacto = false,
   });
 
+  // Colores fijos para las tecnologías más comunes.
   static const Map<String, Color> _conocidos = {
     'flutter': Color(0xFF0284C7),
     'dart': Color(0xFF0E7490),
@@ -32,6 +33,7 @@ class TechChip extends StatelessWidget {
     'git': Color(0xFFC2410C),
   };
 
+  // Paleta para tecnologías que no están en la lista anterior.
   static const List<Color> _paleta = [
     Color(0xFF4F46E5),
     Color(0xFF0891B2),
@@ -41,6 +43,8 @@ class TechChip extends StatelessWidget {
     Color(0xFFB45309),
   ];
 
+  // Elige el color: el conocido o uno de la paleta según el texto, así la misma
+  // tecnología siempre sale del mismo color.
   static Color colorPara(String tecnologia) {
     final clave = tecnologia.trim().toLowerCase();
     final conocido = _conocidos[clave];

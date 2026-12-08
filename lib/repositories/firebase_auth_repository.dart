@@ -4,11 +4,15 @@ import '../core/app_exception.dart';
 import '../models/session_user_model.dart';
 import 'auth_repository.dart';
 
+// Implementación real de la autenticación usando Firebase Authentication
+// con correo y contraseña.
 class FirebaseAuthRepository implements AuthRepository {
   // Se obtiene al usarse, así la app puede construirse antes de necesitar
   // Firebase (por ejemplo, en pruebas).
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
+  // Convierte el usuario de Firebase en nuestro modelo SessionUser para que
+  // el resto de la app no dependa directamente de Firebase.
   SessionUser? _convertir(User? usuario) {
     if (usuario == null) return null;
     return SessionUser(
@@ -18,13 +22,17 @@ class FirebaseAuthRepository implements AuthRepository {
     );
   }
 
+  // Usuario con sesión activa. Firebase lo recuerda aunque se cierre la app.
   @override
   SessionUser? get usuarioActual => _convertir(_auth.currentUser);
 
+  // Avisa cada vez que alguien inicia o cierra sesión; SessionProvider lo escucha.
   @override
   Stream<SessionUser?> cambiosDeSesion() =>
       _auth.authStateChanges().map(_convertir);
 
+  // Registro: crea la cuenta en Firebase y guarda el nombre del usuario.
+  // Si Firebase responde con error, se traduce a un mensaje en español.
   @override
   Future<SessionUser> registrar({
     required String nombre,
@@ -47,6 +55,7 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  // Inicio de sesión con correo y contraseña.
   @override
   Future<SessionUser> iniciarSesion({
     required String correo,
@@ -63,6 +72,7 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  // Firebase envía el correo para restablecer la contraseña.
   @override
   Future<void> restablecerContrasena(String correo) async {
     try {
@@ -72,9 +82,12 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  // Cerrar sesión: Firebase borra la sesión guardada en el dispositivo.
   @override
   Future<void> cerrarSesion() => _auth.signOut();
 
+  // Traduce los códigos de error de Firebase a mensajes claros en español.
+  // También lo usa el repositorio en memoria para que las pruebas den los mismos mensajes.
   static String mensajeError(String codigo) {
     switch (codigo) {
       case 'email-already-in-use':

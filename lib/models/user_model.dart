@@ -18,8 +18,10 @@ class AppUser {
     this.fotoId,
   });
 
+  // Primer nombre para el saludo "Hola, Ana" de la pantalla de inicio.
   String get primerNombre => nombre.trim().split(' ').first;
 
+  // Copia del usuario con algunos datos cambiados (al editar el perfil).
   AppUser copyWith({
     String? nombre,
     String? carrera,
@@ -36,6 +38,7 @@ class AppUser {
     );
   }
 
+  // Lee el usuario desde Firestore con valores por defecto si falta algo.
   factory AppUser.fromMap(String id, Map<String, dynamic> data) {
     return AppUser(
       id: id,
@@ -47,6 +50,7 @@ class AppUser {
     );
   }
 
+  // Convierte el usuario en un mapa para guardarlo en Firestore.
   Map<String, dynamic> toMap() => {
     'nombre': nombre,
     'carrera': carrera,

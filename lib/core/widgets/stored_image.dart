@@ -24,6 +24,8 @@ class StoredImage extends StatelessWidget {
     this.height,
   });
 
+  // Si no hay imagen subida, muestra la de assets. Si hay, la pide a
+  // MediaService con un FutureBuilder y la dibuja cuando llega.
   @override
   Widget build(BuildContext context) {
     final asset = Image.asset(respaldo, fit: fit, width: width, height: height);

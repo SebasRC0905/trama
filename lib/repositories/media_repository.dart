@@ -14,7 +14,9 @@ abstract class MediaRepository {
   /// Guarda la imagen y devuelve su id.
   Future<String> subirImagen(String uid, Uint8List bytes, {String tipo});
 
+  // Devuelve los bytes de una imagen guardada, o null si ya no existe.
   Future<Uint8List?> descargarImagen(String uid, String id);
 
+  // Borra una imagen guardada.
   Future<void> eliminarImagen(String uid, String id);
 }

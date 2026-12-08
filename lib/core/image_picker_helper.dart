@@ -30,8 +30,11 @@ Future<Uint8List?> elegirImagen(BuildContext context) async {
             ),
           ),
         );
+  // Si el usuario cerró el menú sin elegir, no se hace nada.
   if (origen == null) return null;
   try {
+    // Abre la cámara o la galería y reduce la imagen a 1080 px con calidad 70
+    // para que pese menos de 900 KB y quepa en un documento de Firestore.
     final archivo = await ImagePicker().pickImage(
       source: origen,
       maxWidth: 1080,

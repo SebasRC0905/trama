@@ -3,6 +3,7 @@ import 'profile_repository.dart';
 
 /// Usuarios en memoria para pruebas.
 class MemoryProfileRepository implements ProfileRepository {
+  // Usuarios guardados en un mapa: uid -> datos.
   final _usuarios = <String, AppUser>{};
 
   @override

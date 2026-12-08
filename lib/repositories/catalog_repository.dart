@@ -7,6 +7,7 @@ import '../models/suggestion_model.dart';
 /// Son datos fijos que mantiene el equipo (no los edita el usuario), por eso
 /// viven en assets y no en Firestore. Ver [LocalCatalogRepository].
 abstract class CatalogRepository {
+  // Perfiles profesionales, habilidades y guías de sugerencias.
   Future<List<CareerProfile>> obtenerPerfiles();
 
   Future<List<Skill>> obtenerHabilidades();

@@ -11,6 +11,8 @@ const tiempoLectura = Duration(seconds: 15);
 const tiempoEscritura = Duration(seconds: 6);
 
 /// Convierte errores de Firestore en mensajes para el usuario.
+// Revisa qué tipo de error ocurrió (sin internet, sin permiso, etc.)
+// y devuelve un AppException con un texto que el usuario entienda.
 AppException errorDeFirestore(Object error) {
   if (error is AppException) return error;
   if (error is TimeoutException) {
@@ -43,6 +45,8 @@ AppException errorDeFirestore(Object error) {
 }
 
 /// Lectura con tiempo límite y mensajes claros.
+// Envoltura para todas las lecturas: les pone tiempo límite y convierte
+// cualquier error en un mensaje claro.
 Future<T> leerDeFirestore<T>(Future<T> Function() lectura) async {
   try {
     return await lectura().timeout(tiempoLectura);

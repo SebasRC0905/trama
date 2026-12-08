@@ -25,6 +25,8 @@ class ProjectsProvider extends ChangeNotifier {
   bool _cargado = false;
   String? _error;
 
+  // Datos que leen las pantallas. La lista es de solo lectura para que nadie
+  // la cambie sin pasar por los métodos de este provider.
   List<Project> get proyectos => List.unmodifiable(_proyectos);
   List<Project> get destacados => _proyectos.where((p) => p.destacado).toList();
   int get cantidad => _proyectos.length;
@@ -36,6 +38,8 @@ class ProjectsProvider extends ChangeNotifier {
       _uid ?? (throw const AppException('Inicia sesión para continuar.'));
 
   /// Lo llama el ProxyProvider cada vez que cambia la sesión.
+  // Cuando cambia el usuario se cancela la escucha anterior, se vacía la lista
+  // y se empieza a escuchar la colección del nuevo usuario.
   void actualizarSesion(String? uid) {
     if (uid == _uid) return;
     _uid = uid;
@@ -50,6 +54,8 @@ class ProjectsProvider extends ChangeNotifier {
     scheduleMicrotask(notifyListeners);
   }
 
+  // Se suscribe al stream de Firestore. Cada lista nueva se ordena por fecha y
+  // se avisa a las pantallas; si hay error se guarda el mensaje para mostrarlo.
   void _escuchar(String uid) {
     _suscripcion = _repository
         .observarProyectos(uid)
@@ -69,6 +75,7 @@ class ProjectsProvider extends ChangeNotifier {
         );
   }
 
+  // Botón "Reintentar" de las pantallas de error: vuelve a escuchar la colección.
   void reintentar() {
     final uid = _uid;
     if (uid == null) return;
@@ -79,6 +86,7 @@ class ProjectsProvider extends ChangeNotifier {
     _escuchar(uid);
   }
 
+  // Busca un proyecto en la lista cargada por su id.
   Project? buscarPorId(String id) {
     for (final p in _proyectos) {
       if (p.id == id) return p;
@@ -108,6 +116,7 @@ class ProjectsProvider extends ChangeNotifier {
   Project _actual(Project proyecto) => buscarPorId(proyecto.id) ?? proyecto;
 
   /// Crea el proyecto (y sube su portada si se eligió una).
+  // CREAR un proyecto: sube la portada (si hay) y guarda el proyecto en Firestore.
   Future<Project> crear(Project proyecto, {Uint8List? imagen}) {
     final uid = _uidRequerido;
     return _conImagen(imagen, (imagenId) async {
@@ -117,6 +126,7 @@ class ProjectsProvider extends ChangeNotifier {
     });
   }
 
+  // EDITAR un proyecto: guarda los cambios y, si cambió la portada, borra la anterior.
   Future<void> actualizar(
     Project proyecto, {
     Uint8List? nuevaImagen,
@@ -138,6 +148,7 @@ class ProjectsProvider extends ChangeNotifier {
   }
 
   /// Borra el proyecto junto con su portada y las imágenes de sus evidencias.
+  // ELIMINAR: borra el documento y también sus imágenes para no dejar basura.
   Future<void> eliminar(Project proyecto) async {
     final actual = _actual(proyecto);
     await _repository.eliminarProyecto(_uidRequerido, actual.id);
@@ -147,6 +158,7 @@ class ProjectsProvider extends ChangeNotifier {
     }
   }
 
+  // Botón de estrella: marca o desmarca el proyecto como destacado.
   Future<void> alternarDestacado(Project proyecto) {
     final actual = _actual(proyecto);
     return _repository.actualizarProyecto(
@@ -155,6 +167,7 @@ class ProjectsProvider extends ChangeNotifier {
     );
   }
 
+  // Agrega una evidencia al proyecto (sube la imagen si es una captura).
   Future<void> agregarEvidencia(
     Project proyecto,
     Evidence evidencia, {
@@ -178,6 +191,7 @@ class ProjectsProvider extends ChangeNotifier {
     });
   }
 
+  // Quita una evidencia de la lista del proyecto y borra su imagen.
   Future<void> eliminarEvidencia(Project proyecto, Evidence evidencia) async {
     final actual = _actual(proyecto);
     await _repository.actualizarProyecto(
@@ -195,6 +209,7 @@ class ProjectsProvider extends ChangeNotifier {
     }
   }
 
+  // Cancela la escucha de Firestore cuando el provider se destruye.
   @override
   void dispose() {
     _suscripcion?.cancel();

@@ -7,6 +7,8 @@ import '../models/user_model.dart';
 class PortfolioService {
   const PortfolioService();
 
+  // Funcionalidad complementaria "Mi portafolio": construye un texto con los
+  // datos del estudiante, su objetivo, sus habilidades y sus proyectos.
   String generarResumen({
     required AppUser usuario,
     required List<Project> proyectos,
@@ -16,6 +18,7 @@ class PortfolioService {
     if (usuario.carrera.isNotEmpty) texto.writeln(usuario.carrera);
     if (usuario.correo.isNotEmpty) texto.writeln(usuario.correo);
 
+    // Objetivo profesional con su porcentaje de preparación.
     final comparacion = reporte.comparacion;
     if (comparacion != null) {
       texto
@@ -26,6 +29,7 @@ class PortfolioService {
         );
     }
 
+    // Lista de habilidades demostradas y en desarrollo separadas por comas.
     String nombres(SkillStatus estado) => reporte.habilidades
         .where((h) => h.estado == estado)
         .map((h) => h.habilidad.nombre)
@@ -59,6 +63,7 @@ class PortfolioService {
         if (p.aportacion.isNotEmpty) {
           texto.writeln('  Mi aportación: ${p.aportacion}');
         }
+        // Enlaces del proyecto y de sus evidencias, sin repetir (por eso es un Set).
         final enlaces = {
           if (p.enlace.isNotEmpty) p.enlace,
           for (final e in p.evidencias)
@@ -72,6 +77,7 @@ class PortfolioService {
 
     texto
       ..writeln()
+      // Firma final del texto.
       ..write('Generado con Trama · Demuestra lo que sabes hacer');
     return texto.toString();
   }

@@ -13,6 +13,7 @@ import '../../providers/session_provider.dart';
 import '../onboarding/profile_selection_screen.dart';
 import '../portfolio/portfolio_screen.dart';
 
+// Datos de un logro: icono, título, descripción y si ya se consiguió.
 class _Logro {
   final IconData icono;
   final String titulo;
@@ -21,11 +22,14 @@ class _Logro {
   const _Logro(this.icono, this.titulo, this.descripcion, this.logrado);
 }
 
+// Pestaña Perfil: foto, datos, accesos a proyectos, habilidades, objetivo,
+// portafolio, logros, información de la app y cierre de sesión.
 class UserProfileScreen extends StatelessWidget {
   final ValueChanged<int> onIrA;
 
   const UserProfileScreen({super.key, required this.onIrA});
 
+  // Calcula los 5 logros a partir de los proyectos y las habilidades.
   List<_Logro> _logros(ProjectsProvider proyectos, SkillsReport reporte) {
     final conEvidencia = proyectos.proyectos
         .where((p) => p.evidencias.isNotEmpty)
@@ -65,6 +69,7 @@ class UserProfileScreen extends StatelessWidget {
     ];
   }
 
+  // Arma la pantalla con la foto, los datos y los grupos de opciones.
   @override
   Widget build(BuildContext context) {
     final perfil = context.watch<ProfileProvider>();
@@ -83,6 +88,7 @@ class UserProfileScreen extends StatelessWidget {
             AppSpacing.lg,
           ),
           children: [
+            // Foto de perfil con botón de cámara para cambiarla.
             Center(child: _FotoPerfil(usuario: usuario)),
             const SizedBox(height: AppSpacing.md - 4),
             Text(
@@ -114,6 +120,7 @@ class UserProfileScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             _Grupo(
               children: [
+                // Opciones del perfil; cada una abre su pantalla o su diálogo.
                 _Opcion(
                   icono: Icons.folder_outlined,
                   titulo: 'Mis proyectos',
@@ -178,6 +185,7 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
+  // Abre el diálogo de Editar perfil y guarda nombre y carrera en Firestore.
   Future<void> _editarPerfil(BuildContext context, AppUser usuario) async {
     final datos = await showDialog<({String nombre, String carrera})>(
       context: context,
@@ -195,6 +203,7 @@ class UserProfileScreen extends StatelessWidget {
     }
   }
 
+  // Hoja inferior con la lista de logros conseguidos y pendientes.
   void _mostrarLogros(BuildContext context, List<_Logro> logros) {
     showModalBottomSheet<void>(
       context: context,
@@ -245,6 +254,7 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
+  // Diálogo Acerca de Trama, con acceso a las licencias de los paquetes.
   void _acercaDe(BuildContext context) {
     showAboutDialog(
       context: context,
@@ -262,6 +272,7 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
+  // Pide confirmación y cierra la sesión en Firebase.
   Future<void> _cerrarSesion(BuildContext context) async {
     final acepta = await confirmar(
       context,
@@ -280,6 +291,7 @@ class UserProfileScreen extends StatelessWidget {
   }
 }
 
+// Diálogo con los campos nombre y carrera.
 class _DialogoEditarPerfil extends StatefulWidget {
   final AppUser usuario;
   const _DialogoEditarPerfil({required this.usuario});
@@ -355,6 +367,7 @@ class _DialogoEditarPerfilState extends State<_DialogoEditarPerfil> {
   }
 }
 
+// Foto del usuario; muestra un indicador mientras sube una nueva.
 class _FotoPerfil extends StatefulWidget {
   final AppUser? usuario;
   const _FotoPerfil({required this.usuario});
@@ -366,6 +379,7 @@ class _FotoPerfil extends StatefulWidget {
 class _FotoPerfilState extends State<_FotoPerfil> {
   bool _subiendo = false;
 
+  // Elige la imagen y la sube con ProfileProvider.actualizarFoto.
   Future<void> _cambiarFoto() async {
     final perfil = context.read<ProfileProvider>();
     try {
@@ -423,6 +437,7 @@ class _FotoPerfilState extends State<_FotoPerfil> {
   }
 }
 
+// Tarjeta blanca que agrupa varias opciones.
 class _Grupo extends StatelessWidget {
   final List<Widget> children;
   const _Grupo({required this.children});
@@ -449,6 +464,7 @@ class _Grupo extends StatelessWidget {
   }
 }
 
+// Fila de opción con icono, texto, valor opcional y flecha.
 class _Opcion extends StatelessWidget {
   final IconData icono;
   final String titulo;
